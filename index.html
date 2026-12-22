@@ -90,6 +90,14 @@ h3 { font-size: 12px; color: var(--muted); font-weight: 600; }
 .question { font-weight: 600; }
 body { overflow-x: clip; }
 .page-title { color: var(--ink); }
+/* ROGO accent: muted blue-green */
+:root { --accent: #526d76; --pink: var(--accent); --pink-soft: #e6eff0; }
+.brand:after { color: var(--accent); }
+progress::-webkit-progress-value { background: var(--accent); }
+progress::-moz-progress-bar { background: var(--accent); }
+.primary { background: var(--accent); border-color: var(--accent); }
+@media (hover:hover) { .primary:hover { background: #405961; border-color: #405961; } }
+.setting-option[aria-pressed="true"] { border-color: var(--accent); background: var(--pink-soft); }
 </style>
 </head>
 <body>
