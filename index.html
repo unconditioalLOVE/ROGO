@@ -136,7 +136,7 @@ html { overflow-x:hidden; }
 #quiz { min-height:310px; padding:clamp(18px,4.5vw,32px); position:relative; }
 .question-body { flex:1; min-height:110px; display:flex; align-items:center; }
 .question { width:100%; margin:24px 0; font-size:clamp(19px,4.6vw,25px); line-height:2; overflow-wrap:anywhere; user-select:none; }
-.question-body.timer-active { cursor:pointer; touch-action:pan-y; }
+.question-body.timer-active { cursor:pointer; touch-action:manipulation; }
 .question-body.is-paused { opacity:.74; }
 .question-num { white-space:nowrap; }
 .blank { vertical-align:baseline; height:1.05em; transform:translateY(.12em); }
@@ -193,6 +193,40 @@ input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
 @media (max-width:360px){.panel{padding:14px}.form-row select{font-size:12px}.review-link{font-size:11px;padding:12px 9px}.stats span{font-size:10px;padding:8px 5px}}
 @media (orientation:landscape) and (max-height:520px){.header{min-height:46px;padding-block:7px;position:relative}.session-overview{margin-top:10px;margin-bottom:8px;padding:10px 12px}.stats{margin-top:5px}.stats span{padding:5px 9px}.session-overview progress{margin:7px 0}.quiz{min-height:0!important;padding:12px!important}.question-body{min-height:60px}.question{margin:12px 0;font-size:19px;line-height:1.65}.actions{gap:6px}.actions button{min-height:40px;padding:8px}.pending-button{min-height:32px}.footer{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){#quiz,#quiz .question-body,#quiz .revealed{animation:none!important}.quiz-confetti{display:none!important}}
+
+/* Problem management */
+.data-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.manage-controls{padding:16px;margin-bottom:8px}
+.manage-label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.manage-search{width:100%;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink)}
+.manage-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.manage-help{margin:4px 0 0;line-height:1.65}
+.manage-message{margin:12px 2px;min-height:17px}
+.manage-items{display:flex;flex-direction:column;gap:10px}
+.manage-item{padding:16px}
+.manage-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.manage-item-head h2{font-size:17px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+.manage-item-state{white-space:nowrap;color:var(--muted);font-size:11px;line-height:1.6;text-align:right;flex-shrink:0}
+.manage-sentence{margin:12px 0 16px;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.manage-sentence .hint{color:inherit}
+.manage-sentence .revealed{font-weight:700}
+.manage-item-actions{display:flex;justify-content:flex-end;gap:8px}
+.manage-item-actions button{font-size:13px;min-height:38px;padding:7px 13px;border-radius:9px}
+.manage-delete{color:#a83e50;border-color:#e6d2d5}
+.manage-more{margin-top:14px}
+@media(max-width:390px){.data-panel{align-items:flex-start;flex-wrap:wrap}.data-actions{width:100%;justify-content:stretch}.data-actions button{flex:1}.manage-item-head{flex-wrap:wrap}.manage-item-state{text-align:left}}
+
+/* v06: fast consecutive taps must not trigger browser double-tap zoom.
+   Preserve scrolling and deliberate pinch zoom; no restrictive viewport scaling. */
+* { touch-action: manipulation; }
+html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
+  touch-action: manipulation;
+}
+/* Avoid Safari's additional focus zoom on smaller form controls. */
+@media (pointer:coarse) {
+  input:not([type="checkbox"]):not([type="range"]), textarea, select,
+  .form-row select { font-size:16px !important; }
+}
 </style>
 </head>
 <body>
@@ -224,7 +258,10 @@ input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
       </div>
       <section class="panel data-panel" aria-labelledby="data-heading">
         <div><h2 id="data-heading">問題データ</h2><p id="total-count" class="muted"></p></div>
-        <button class="secondary" id="json-launcher" type="button">JSONを追加</button>
+        <div class="data-actions">
+          <button class="secondary" id="manage-launcher" type="button">問題一覧</button>
+          <button class="secondary" id="json-launcher" type="button">JSONを追加</button>
+        </div>
       </section>
     </section>
 
@@ -266,7 +303,25 @@ input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
       <div class="panel review-panel"><p id="review-note" class="muted"></p><button class="primary wide" id="review-start" type="button">このリストから出題</button><div id="review-items"></div></div>
     </section>
 
-    <footer class="footer"><span>ROGO v04</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
+    <section id="manage-screen" hidden aria-labelledby="manage-title">
+      <button class="text-button back-button" id="manage-back" type="button">← クイズ設定</button>
+      <div class="review-heading"><h1 id="manage-title">問題一覧</h1><span id="manage-count" class="muted"></span></div>
+      <div class="panel manage-controls">
+        <label for="manage-search" class="manage-label">問題を検索</label>
+        <input id="manage-search" class="manage-search" type="search" placeholder="語句・問題文" autocomplete="off">
+        <div class="form-row"><label for="manage-filter">表示対象</label><select id="manage-filter">
+          <option value="active">全問題</option><option value="unseen">未出題</option>
+          <option value="missed">分からなかった</option><option value="pending">保留中</option>
+          <option value="deleted">削除済み</option>
+        </select></div>
+        <p class="muted manage-help">削除は空欄1か所（1問）単位です。削除した問題は「削除済み」から復元できます。</p>
+      </div>
+      <p class="muted manage-message" id="manage-message" role="status"></p>
+      <div id="manage-items" class="manage-items"></div>
+      <button id="manage-more" class="secondary wide manage-more" type="button" hidden>さらに表示</button>
+    </section>
+
+    <footer class="footer"><span>ROGO v06</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
   </main>
 
   <dialog id="settings">
@@ -454,6 +509,7 @@ window.QUESTION_DATA = [
   const STORAGE_KEY = "world-history-quiz:v1";
   const ROUND_KEY = "rogo-round-v1";
   const QUIZ_PREFS_KEY = "rogo-quiz-prefs-v1";
+  const DELETED_KEY = "rogo-deleted-questions-v1";
   const MODE_LABELS = {all:"通常（未出題）",missed:"分からなかったのみ",pending:"保留中のみ"};
   const TIMES = [0,3,5,8,10,15,20,30,45,60];
   const COUNTS = ["10","20","50","all"];
@@ -492,6 +548,14 @@ window.QUESTION_DATA = [
     return result;
   }
   let records = loadRecords();
+  function loadDeleted() {
+    try {
+      const stored=JSON.parse(localStorage.getItem(DELETED_KEY)||"[]");
+      return new Set(Array.isArray(stored)?stored.filter(id=>ids.has(id)):[]);
+    } catch { return new Set(); }
+  }
+  let deleted=loadDeleted();
+  const activeQuestions=()=>questions.filter(q=>!deleted.has(q.id));
   let rawRound = readObject(ROUND_KEY);
   let round = Number.isInteger(rawRound.number)&&rawRound.number>0?rawRound.number:1;
   let seen = new Set(Array.isArray(rawRound.seen)?rawRound.seen.filter(id=>ids.has(id)):[]);
@@ -508,7 +572,7 @@ window.QUESTION_DATA = [
   const isMissed = q => records[q.id]?.missed === true;
   const isPending = q => records[q.id]?.pending === true;
   function pool(mode) {
-    return questions.filter(q=>mode==="missed"?isMissed(q):mode==="pending"?isPending(q):!seen.has(q.id));
+    return activeQuestions().filter(q=>mode==="missed"?isMissed(q):mode==="pending"?isPending(q):!seen.has(q.id));
   }
   function shuffle(items) {
     const copy = [...items];
@@ -521,6 +585,7 @@ window.QUESTION_DATA = [
     $("session-screen").hidden = next!=="quiz";
     $("complete").hidden = next!=="complete";
     $("review-screen").hidden = next!=="review";
+    $("manage-screen").hidden = next!=="manage";
     $("menu-btn").hidden = next==="quiz";
     $("keyboard-help").hidden = next!=="quiz";
     window.scrollTo(0,0);
@@ -532,18 +597,18 @@ window.QUESTION_DATA = [
   function syncSetup() {
     $("q-mode").value=prefs.mode; $("q-count").value=prefs.count;
     $("q-sec").value=String(prefs.questionTime); $("q-eval-sec").value=String(prefs.answerTime);
-    const remaining=pool("all").length, done=questions.length-remaining, available=pool(prefs.mode).length;
+    const total=activeQuestions().length, remaining=pool("all").length, done=total-remaining, available=pool(prefs.mode).length;
     const chosen=prefs.count==="all"?available:Math.min(available,Number(prefs.count));
     $("round-label").textContent=round+"周目";
-    $("round-counter").textContent=done+" / "+questions.length;
-    $("round-progress").max=Math.max(1,questions.length); $("round-progress").value=done;
+    $("round-counter").textContent=done+" / "+total;
+    $("round-progress").max=Math.max(1,total); $("round-progress").value=done;
     $("round-remaining").textContent="残り "+remaining+" 問";
-    $("next-round").hidden=!(questions.length>0&&remaining===0);
+    $("next-round").hidden=!(total>0&&remaining===0);
     $("missed-count").textContent=pool("missed").length;
     $("pending-count").textContent=pool("pending").length;
-    $("total-count").textContent=questions.length+"問収録";
+    $("total-count").textContent=total+"問収録";
     $("quiz-start").disabled=available===0;
-    $("quiz-available").textContent=available?("出題可能 "+available+" 問"+(chosen!==available?" ・ 今回 "+chosen+" 問":"")):(prefs.mode==="all"&&questions.length?"周回完了。次の周回へ進めます。":"対象の問題がありません。");
+    $("quiz-available").textContent=available?("出題可能 "+available+" 問"+(chosen!==available?" ・ 今回 "+chosen+" 問":"")):(prefs.mode==="all"&&total?"周回完了。次の周回へ進めます。":"対象の問題がありません。");
   }
   function stopClock() {
     if(timer!==null)clearInterval(timer);
@@ -558,7 +623,7 @@ window.QUESTION_DATA = [
     session=null; screenTo("home"); syncSetup();
   }
   function nextRound() {
-    if(!questions.length||pool("all").length) return;
+    if(!activeQuestions().length||pool("all").length) return;
     round++; seen.clear(); saveRound();
     prefs.mode="all"; writeObject(QUIZ_PREFS_KEY,prefs); syncSetup();
   }
@@ -743,6 +808,81 @@ window.QUESTION_DATA = [
     }
     wrap.replaceChildren(fragment);
   }
+  const MANAGE_PAGE_SIZE=50;
+  let manageLimit=MANAGE_PAGE_SIZE;
+  function showManage(){
+    stopClock();cancelAdvance();clearRatingConfetti();session=null;
+    manageLimit=MANAGE_PAGE_SIZE;
+    $("manage-search").value="";$("manage-filter").value="active";
+    $("manage-message").textContent="";
+    screenTo("manage");renderManage();
+  }
+  const normalizeSearch=value=>String(value).normalize("NFKC").toLocaleLowerCase("ja").trim();
+  function manageRows(){
+    const filter=$("manage-filter").value;
+    const tokens=normalizeSearch($("manage-search").value).split(/\s+/).filter(Boolean);
+    return questions.filter(item=>{
+      const removed=deleted.has(item.id);
+      if(filter==="deleted"?!removed:removed)return false;
+      if(filter==="unseen"&&seen.has(item.id))return false;
+      if(filter==="missed"&&!isMissed(item))return false;
+      if(filter==="pending"&&!isPending(item))return false;
+      if(!tokens.length)return true;
+      const sentence=item.source.segments.map(segment=>typeof segment==="string"?segment:segment.text).join("");
+      const text=normalizeSearch(item.target.text+" "+sentence);
+      return tokens.every(token=>text.includes(token));
+    });
+  }
+  function updateDeleted(item,remove){
+    if(screen!=="manage"||deleted.has(item.id)===remove)return;
+    if(remove&&!window.confirm("「"+item.target.text+"」の問題を削除しますか？\nこの問題だけが出題対象から外れ、後から復元できます。"))return;
+    const next=new Set(deleted);
+    if(remove)next.add(item.id);else next.delete(item.id);
+    if(!writeObject(DELETED_KEY,[...next])){
+      $("manage-message").textContent="保存できませんでした。問題は変更されていません。";return;
+    }
+    deleted=next;
+    $("manage-message").textContent=remove?"問題を削除しました。":"問題を復元しました。";
+    renderManage();
+  }
+  function renderManage(){
+    const rows=manageRows(), active=activeQuestions().length;
+    $("manage-count").textContent=rows.length+" / "+($("manage-filter").value==="deleted"?deleted.size:active)+" 問";
+    const fragment=document.createDocumentFragment();
+    for(const item of rows.slice(0,manageLimit)){
+      const removed=deleted.has(item.id);
+      const article=document.createElement("article");article.className="panel manage-item";
+      const heading=document.createElement("div");heading.className="manage-item-head";
+      const title=document.createElement("h2");title.textContent=item.target.text;heading.append(title);
+      const state=document.createElement("span");state.className="manage-item-state";
+      const labels=[];
+      if(removed)labels.push("削除済み");
+      else{
+        if(isMissed(item))labels.push("分からなかった");
+        if(isPending(item))labels.push("保留中");
+        if(!labels.length)labels.push(seen.has(item.id)?"出題済み":"未出題");
+      }
+      state.textContent=labels.join(" / ");heading.append(state);article.append(heading);
+      const sentence=document.createElement("p");sentence.className="manage-sentence";
+      sentence.append(questionFragment(item,true));article.append(sentence);
+      const actions=document.createElement("div");actions.className="manage-item-actions";
+      const button=document.createElement("button");button.type="button";
+      button.className=removed?"secondary":"secondary manage-delete";
+      button.textContent=removed?"復元":"削除";
+      button.setAttribute("aria-label",item.target.text+"の問題を"+(removed?"復元":"削除"));
+      button.addEventListener("click",()=>updateDeleted(item,!removed));
+      actions.append(button);article.append(actions);fragment.append(article);
+    }
+    if(!rows.length){const empty=document.createElement("p");empty.className="panel muted";empty.textContent="該当する問題はありません。";fragment.append(empty);}
+    $("manage-items").replaceChildren(fragment);
+    $("manage-more").hidden=rows.length<=manageLimit;
+    $("manage-more").textContent="さらに表示（残り"+Math.max(0,rows.length-manageLimit)+"問）";
+  }
+  $("manage-launcher").addEventListener("click",showManage);
+  $("manage-back").addEventListener("click",goHome);
+  $("manage-search").addEventListener("input",()=>{manageLimit=MANAGE_PAGE_SIZE;$("manage-message").textContent="";renderManage();});
+  $("manage-filter").addEventListener("change",()=>{manageLimit=MANAGE_PAGE_SIZE;$("manage-message").textContent="";renderManage();});
+  $("manage-more").addEventListener("click",()=>{manageLimit+=MANAGE_PAGE_SIZE;renderManage();});
   function resetProgress() {
     if(!window.confirm("すべての学習履歴と周回記録を消去しますか？ 問題データは残ります。"))return;
     records=Object.create(null); seen.clear(); round=1;
