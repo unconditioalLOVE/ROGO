@@ -149,7 +149,6 @@ html { overflow-x:hidden; }
 .revealed { display:inline; box-decoration-break:clone; -webkit-box-decoration-break:clone; line-height:inherit; vertical-align:baseline; padding:.08em .18em; }
 .question-actions { grid-template-columns:1fr 1fr; }
 .result-actions { grid-template-columns:1fr 1fr; }
-.pending-button { grid-column:1/-1; min-height:42px; color:var(--muted); }
 .timer-row { margin-top:12px; }
 .timer-meta { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; }
 .timer-meta .mini { min-height:30px; padding:4px 9px; }
@@ -197,7 +196,7 @@ input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
 .volume-control input { width:100px; max-width:34vw; }
 .volume-control output { width:40px; text-align:right; font-size:12px; }
 @media (max-width:360px){.panel{padding:14px}.form-row select{font-size:12px}.review-link{font-size:11px;padding:12px 9px}.stats span{font-size:10px;padding:8px 5px}}
-@media (orientation:landscape) and (max-height:520px){.header{min-height:46px;padding-block:7px;position:relative}.session-overview{margin-top:10px;margin-bottom:8px;padding:10px 12px}.stats{margin-top:5px}.stats span{padding:5px 9px}.session-overview progress{margin:7px 0}.quiz{min-height:0!important;padding:12px!important}.question-body{min-height:60px}.question{margin:12px 0;font-size:19px;line-height:1.65}.actions{gap:6px}.actions button{min-height:40px;padding:8px}.pending-button{min-height:32px}.footer{padding-top:12px}}
+@media (orientation:landscape) and (max-height:520px){.header{min-height:46px;padding-block:7px;position:relative}.session-overview{margin-top:10px;margin-bottom:8px;padding:10px 12px}.stats{margin-top:5px}.stats span{padding:5px 9px}.session-overview progress{margin:7px 0}.quiz{min-height:0!important;padding:12px!important}.question-body{min-height:60px}.question{margin:12px 0;font-size:19px;line-height:1.65}.actions{gap:6px}.actions button{min-height:40px;padding:8px}.footer{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){#quiz,#quiz .question-body,#quiz .revealed{animation:none!important}.quiz-confetti{display:none!important}}
 
 /* Problem management */
@@ -323,7 +322,7 @@ img{-webkit-user-drag:none}
   padding:clamp(12px,3vw,22px)!important;
   display:flex;flex-direction:column;
 }
-#quiz .question-head,#quiz .timer-row,#quiz .actions,#quiz .quiz-feedback{flex:none}
+#quiz .question-head,#quiz .timer-row,#quiz .actions{flex:none}
 #quiz .question-body {
   flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:auto;-webkit-overflow-scrolling:touch;
@@ -334,23 +333,17 @@ img{-webkit-user-drag:none}
   font-size:clamp(18px,4.5vw,25px);line-height:1.85;
 }
 #quiz .actions {margin-top:5px;}
-.quiz-feedback {display:flex;align-items:center;justify-content:center;min-height:0;gap:8px;}
-.rating-status {min-height:0;margin:0;}
-.rating-status:not(:empty) {margin:6px 0 0;}
-.image-jump {
-  align-self:center;background:transparent;border:0;
-  color:var(--accent);font-weight:650;font-size:12px;min-height:30px;padding:6px 10px;
-  margin-top:3px;
+/* Keep feedback accessible without reserving or changing the action row. */
+#rating-status {
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px!important;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;pointer-events:none;
 }
-.image-jump span {margin-left:4px;}
 .answer-reference {
-  margin:12px 0 max(22px,env(safe-area-inset-bottom,0px));min-width:0;max-width:100%;
-  padding:16px;
+  margin:6px 0 max(22px,env(safe-area-inset-bottom,0px));min-width:0;max-width:100%;
+  padding:0;background:transparent;border:0;
   scroll-margin-top:calc(var(--quiz-header) + env(safe-area-inset-top,0px) + 10px);
 }
-.reference-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
-.reference-head h2 {font-size:16px;}
-.answer-reference .answer-media {margin:0;max-width:100%;min-height:56px;}
+.answer-reference .answer-media {margin:0;max-width:100%;min-height:0;}
 .answer-reference .answer-media img {max-width:100%;height:auto;width:auto;max-height:min(76vh,760px);object-fit:contain;}
 @supports (height:100dvh) { .answer-reference .answer-media img { max-height:min(76dvh,760px); } }
 @media (orientation:landscape) and (max-height:700px) {
@@ -384,11 +377,8 @@ img{-webkit-user-drag:none}
   #quiz #timer-progress {margin:3px 0 0;height:3px;}
   #quiz .question {font-size:clamp(16px,4.5vh,22px);line-height:1.55;padding:5px 0;}
   #quiz .actions{gap:6px;margin-top:3px;}
-  #quiz .result-actions {grid-template-columns:repeat(3,minmax(0,1fr));}
+  #quiz .result-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
   #quiz .actions button {min-height:38px;padding:5px 6px;font-size:13px;}
-  #quiz .pending-button {grid-column:auto;}
-  .quiz-feedback .rating-status:not(:empty){margin:2px 0 0;font-size:11px;}
-  .image-jump{min-height:26px;font-size:11px;padding:3px 5px;margin-top:1px;}
   .app.result-active #complete {
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
     min-height:0;margin-top:8px;padding:12px!important;
@@ -410,9 +400,22 @@ img{-webkit-user-drag:none}
   #quiz{padding:6px 10px!important;}
   #quiz .actions button{min-height:33px;font-size:12px;padding:4px 6px;}
   #quiz .question {font-size:clamp(15px,5vh,20px);line-height:1.45;padding:3px 0;}
-  .image-jump{min-height:21px;padding:2px 4px;}
   #quiz .timer-meta .mini{min-height:20px;}
 }
+
+/* v09: portrait only, leave a narrow, consistent strip at the bottom.
+   The same core height and two equal-width action buttons are used in
+   question and answer phases, with or without an attachment. */
+@media (orientation:portrait) {
+  /* Reuse the permanent bottom gutter rather than adding an extra row to the card.
+     Include the safe-area plus a small visible strip above the home indicator. */
+  .app.session-active { --quiz-bottom:max(32px,calc(env(safe-area-inset-bottom,0px) + 24px)); }
+  .session-core + .answer-reference { margin-top:calc(6px - var(--quiz-bottom)); }
+}
+#quiz .question-actions,#quiz .result-actions {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#quiz .actions button {width:100%;min-width:0;}
 </style>
 </head>
 <body>
@@ -472,17 +475,12 @@ img{-webkit-user-drag:none}
         <div class="actions result-actions" id="answer-actions" hidden>
           <button id="wrong" class="secondary" data-no-sound type="button">分からなかった</button>
           <button id="correct" class="primary" data-no-sound type="button">分かった</button>
-          <button id="pending" class="secondary pending-button" data-no-sound type="button">保留する</button>
         </div>
-        <div class="quiz-feedback">
-          <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
-          <button type="button" id="image-jump" class="image-jump" hidden>補足画像を見る <span aria-hidden="true">↓</span></button>
-        </div>
+        <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
       </section>
       </div>
-      <section id="answer-reference" class="panel answer-reference" hidden aria-labelledby="reference-title">
-        <div class="reference-head"><h2 id="reference-title">補足画像</h2><button type="button" id="image-back" class="mini">↑ クイズに戻る</button></div>
-        <figure id="answer-media" class="answer-media" hidden><img id="answer-image" alt="解答の補足画像" draggable="false"><figcaption id="answer-image-error" class="muted" hidden>画像を表示できませんでした。</figcaption></figure>
+      <section id="answer-reference" class="answer-reference" hidden aria-label="解答画像">
+        <figure id="answer-media" class="answer-media" hidden><img id="answer-image" alt="解答の画像" draggable="false"><figcaption id="answer-image-error" class="muted" hidden>画像を表示できませんでした。</figcaption></figure>
       </section>
     </section>
 
@@ -519,7 +517,7 @@ img{-webkit-user-drag:none}
       <button id="manage-more" class="secondary wide manage-more" type="button" hidden>さらに表示</button>
     </section>
 
-    <footer class="footer"><span>ROGO v08</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
+    <footer class="footer"><span>ROGO v09</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：スキップ</span></footer>
   </main>
 
   <dialog id="settings">
@@ -832,11 +830,11 @@ window.QUESTION_DATA = [
     if(img.removeAttribute)img.removeAttribute("src");
     if(answerImageUrl){URL.revokeObjectURL(answerImageUrl);answerImageUrl=null;}
     $("answer-image-error").hidden=true;$("answer-media").hidden=true;
-    $("answer-reference").hidden=true;$("image-jump").hidden=true;
+    $("answer-reference").hidden=true;
   }
   async function showAnswerImage(item,owner){
     if(!answerImageIds.has(item.id))return;
-    $("answer-reference").hidden=false;$("image-jump").hidden=false;
+    $("answer-reference").hidden=false;
     const token=++answerImageToken;
     const valid=()=>token===answerImageToken&&screen==="quiz"&&session===owner&&owner.phase==="answer"&&owner.queue[owner.index]===item;
     const fail=()=>{
@@ -1004,7 +1002,7 @@ window.QUESTION_DATA = [
     return fragment;
   }
   function enableQuizButtons(enabled) {
-    for(const id of ["skip","reveal","correct","wrong","pending","pause-quiz","image-jump"]) $(id).disabled=!enabled;
+    for(const id of ["skip","reveal","correct","wrong","pause-quiz"]) $(id).disabled=!enabled;
   }
   function clearCardEffect() {
     $("quiz").classList.remove("rate-no","rate-pending","rate-yes","answer-pop");
@@ -1554,7 +1552,6 @@ function ratingConfetti(kind){
   $("again").addEventListener("click",goHome);
   $("reveal").addEventListener("click",reveal);
   $("skip").addEventListener("click",()=>grade("skip"));
-  $("pending").addEventListener("click",()=>grade("skip"));
   $("correct").addEventListener("click",()=>grade("correct"));
   $("wrong").addEventListener("click",()=>grade("wrong"));
   $("end-quiz").addEventListener("click",requestExit);
@@ -1562,14 +1559,8 @@ function ratingConfetti(kind){
   function pauseForReference(){
     if(screen==="quiz"&&session?.phase==="answer"&&clock&&!clock.paused)togglePause(true);
   }
-  $("image-jump").addEventListener("click",()=>{
-    if(screen!=="quiz"||session?.phase!=="answer"||$("answer-reference").hidden)return;
-    pauseForReference();
-    if($("answer-reference").scrollIntoView)$("answer-reference").scrollIntoView({block:"start",behavior:quizEffectsAllowed()?"smooth":"auto"});
-  });
-  $("image-back").addEventListener("click",()=>window.scrollTo({top:0,behavior:quizEffectsAllowed()?"smooth":"auto"}));
   if(window.addEventListener)window.addEventListener("scroll",()=>{
-    if(screen==="quiz"&&!$("answer-reference").hidden&&(window.scrollY||0)>60)pauseForReference();
+    if(screen==="quiz"&&!$("answer-reference").hidden&&(window.scrollY||0)>8)pauseForReference();
   },{passive:true});
   const card=$("question-body");
   // A tap or intentional swipe pauses the clock, useful when reading a long answer.
@@ -1601,7 +1592,7 @@ function ratingConfetti(kind){
     if(event.code==="Space"&&session.phase==="question"&&!["BUTTON","INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){event.preventDefault();reveal();}
     else if(event.key==="1"&&session.phase==="answer")grade("wrong");
     else if(event.key==="2"&&session.phase==="answer")grade("correct");
-    else if(event.key==="3"&&["question","answer"].includes(session.phase))grade("skip");
+    else if(event.key==="3"&&session.phase==="question")grade("skip");
     else if(event.key==="Escape"&&session.phase!=="rated")requestExit();
   });
   document.addEventListener("contextmenu",event=>{
