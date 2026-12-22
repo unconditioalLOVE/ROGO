@@ -24,6 +24,7 @@ body { margin: 0; min-height: 100dvh; }
 button { font: inherit; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
 button:disabled { opacity: .35; cursor: default; }
+@media(prefers-reduced-motion:no-preference){button:not(:disabled):active{transform:scale(.985)}}
 [hidden] { display: none !important; }
 .app { width: min(100%, 760px); min-height: 100dvh; display: flex; flex-direction: column; margin: auto; padding: max(25px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); }
 .header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
@@ -98,6 +99,100 @@ progress::-moz-progress-bar { background: var(--accent); }
 .primary { background: var(--accent); border-color: var(--accent); }
 @media (hover:hover) { .primary:hover { background: #405961; border-color: #405961; } }
 .setting-option[aria-pressed="true"] { border-color: var(--accent); background: var(--pink-soft); }
+
+/* ROGO v04: a setup screen first, then a focused study session. */
+:root { --header:#f7f7f5; --accent:#526d76; --paper:#f7f7f5; --surface:#fff; --ink:#222321; --muted:#666b6a; --line:#e5e7e4; --pink:var(--accent); --pink-soft:#e6eff0; }
+html { overflow-x:hidden; }
+.app { width:min(100%,720px); padding:0 16px max(24px,env(safe-area-inset-bottom)); }
+.header { min-height:68px; padding-top:max(12px,env(safe-area-inset-top)); padding-left:max(20px,calc((100vw - 900px)/2)); padding-right:max(20px,calc((100vw - 900px)/2)); }
+.page-title { margin:27px 0 17px; }
+.page-title strong { font-size:clamp(23px,5vw,30px); }
+.panel { border:1px solid var(--line); border-radius:16px; padding:18px; background:var(--surface); }
+.round-panel { margin-bottom:12px; }
+.round-panel progress { margin:12px 0 10px; height:5px; }
+.round-panel .muted { margin:0; }
+.mini { border:1px solid var(--line); border-radius:9px; background:var(--surface); padding:7px 12px; min-height:34px; font-size:12px; font-weight:600; }
+.review-links { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px; }
+.review-link { border:1px solid var(--line); border-radius:13px; background:var(--surface); text-align:left; padding:15px 13px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; min-width:0; }
+.review-link strong { font-size:26px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.review-link:hover { border-color:var(--accent); }
+.setup-panel h2,.data-panel h2 { font-size:16px; font-weight:700; margin:0 0 8px; }
+.form-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:9px 0; }
+.form-row + .form-row { border-top:1px solid var(--line); }
+.form-row label { font-weight:600; font-size:13px; }
+.form-row select { min-width:0; max-width:68%; width:220px; font:inherit; font-size:14px; color:var(--ink); background:#f5f6f4; border:1px solid var(--line); border-radius:9px; padding:10px 9px; min-height:40px; }
+.wide { width:100%; }
+#quiz-start { margin-top:14px; min-height:56px; font-size:15px; }
+.available { color:var(--muted); font-size:12px; text-align:center; margin:10px 0 0; min-height:1.2em; }
+.data-panel { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
+.data-panel h2 { margin-bottom:2px; }
+.data-panel p { margin:0; }
+.data-panel .secondary { min-height:42px; padding:10px 12px; white-space:nowrap; }
+.footer { padding-top:22px; color:var(--muted); }
+.session-overview { margin-top:22px; padding:16px; }
+.session-tools { display:flex; align-items:center; gap:12px; }
+.stats span { font-size:11px; display:flex; align-items:center; justify-content:space-between; gap:3px; padding:9px 7px; }
+.stats strong { font-size:15px; margin:0; }
+#quiz { min-height:310px; padding:clamp(18px,4.5vw,32px); position:relative; }
+.question-body { flex:1; min-height:110px; display:flex; align-items:center; }
+.question { width:100%; margin:24px 0; font-size:clamp(19px,4.6vw,25px); line-height:2; overflow-wrap:anywhere; user-select:none; }
+.question-body.timer-active { cursor:pointer; touch-action:pan-y; }
+.question-body.is-paused { opacity:.74; }
+.question-num { white-space:nowrap; }
+.blank { vertical-align:baseline; height:1.05em; transform:translateY(.12em); }
+.revealed { display:inline; box-decoration-break:clone; -webkit-box-decoration-break:clone; line-height:inherit; vertical-align:baseline; padding:.08em .18em; }
+.question-actions { grid-template-columns:1fr 1fr; }
+.result-actions { grid-template-columns:1fr 1fr; }
+.pending-button { grid-column:1/-1; min-height:42px; color:var(--muted); }
+.timer-row { margin-top:12px; }
+.timer-meta { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; }
+.timer-meta .mini { min-height:30px; padding:4px 9px; }
+#timer-progress { margin:8px 0 0; height:3px; }
+.rating-status { margin:0; text-align:center; font-size:12px; font-weight:600; min-height:18px; color:var(--muted); }
+.rating-status:not(:empty) { margin-top:10px; }
+#quiz.rate-no { animation:quiz-no-shake .22s ease-in-out both; }
+#quiz.rate-pending { animation:quiz-pending-fade .23s ease-out both; }
+#quiz.rate-no { border-color:#cc9994; }
+#quiz.rate-pending { border-color:#bdc3c4; }
+#quiz.rate-no .rating-status { color:#9b554d; }
+#quiz.rate-yes .rating-status { color:var(--accent); }
+#quiz.answer-pop .revealed { animation:answer-reveal .18s ease-out; }
+@keyframes quiz-no-shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-5px)}48%{transform:translateX(5px)}72%{transform:translateX(-2px)}}
+@keyframes quiz-pending-fade{from{opacity:1;transform:translateY(0)}to{opacity:.15;transform:translateY(-3px)}}
+@keyframes answer-reveal{from{background:#b6cbcf;color:var(--ink)}to{background:var(--pink-soft);color:var(--accent)}}
+.quiz-confetti{position:fixed;inset:0;width:100%;height:100%;z-index:40;display:block;pointer-events:none}
+.complete { margin-top:24px; gap:12px; }
+.complete h1 { font-size:24px; }
+.result-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.result-grid div { background:var(--paper); border-radius:12px; padding:15px 12px; display:flex; flex-direction:column; gap:4px; }
+.result-grid strong { font-size:25px; font-variant-numeric:tabular-nums; }
+.result-grid span { font-size:12px; color:var(--muted); }
+.complete p { margin:4px 0 8px; }
+.review-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 14px; }
+.review-heading h1 { color:var(--ink); font-size:22px; }
+.back-button { padding-left:0; display:block; margin-top:18px; color:var(--accent); }
+.review-panel .muted { margin-top:0; }
+.review-item { border-top:1px solid var(--line); margin-top:12px; padding:12px 0 0; }
+.review-item summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:600; font-size:15px; list-style:none; }
+.review-item summary::-webkit-details-marker { display:none; }
+.review-item summary:after { content:'＋'; color:var(--muted); }
+.review-item[open] summary:after { content:'−'; }
+.review-item p { line-height:1.8; font-size:14px; overflow-wrap:anywhere; }
+.review-item .actions { grid-template-columns:1fr 1fr; }
+.review-item .secondary { min-height:42px; }
+.review-item .remove-missed { width:100%; }
+.dialog-inner { max-height:calc(100dvh - 32px); overflow:auto; }
+.setting-group { margin-top:22px; }
+.setting-group h3 { color:var(--ink); font-size:14px; }
+.setting-group .muted { margin:6px 0 10px; }
+input[type="checkbox"],input[type="range"] { accent-color:var(--accent); }
+input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
+.volume-control { display:flex; align-items:center; gap:5px; min-width:0; }
+.volume-control input { width:100px; max-width:34vw; }
+.volume-control output { width:40px; text-align:right; font-size:12px; }
+@media (max-width:360px){.panel{padding:14px}.form-row select{font-size:12px}.review-link{font-size:11px;padding:12px 9px}.stats span{font-size:10px;padding:8px 5px}}
+@media (orientation:landscape) and (max-height:520px){.header{min-height:46px;padding-block:7px;position:relative}.session-overview{margin-top:10px;margin-bottom:8px;padding:10px 12px}.stats{margin-top:5px}.stats span{padding:5px 9px}.session-overview progress{margin:7px 0}.quiz{min-height:0!important;padding:12px!important}.question-body{min-height:60px}.question{margin:12px 0;font-size:19px;line-height:1.65}.actions{gap:6px}.actions button{min-height:40px;padding:8px}.pending-button{min-height:32px}.footer{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){#quiz,#quiz .question-body,#quiz .revealed{animation:none!important}.quiz-confetti{display:none!important}}
 </style>
 </head>
 <body>
@@ -106,53 +201,87 @@ progress::-moz-progress-bar { background: var(--accent); }
       <div class="brand">ROGO</div>
       <button class="text-button" id="menu-btn" type="button" aria-label="学習設定">設定</button>
     </header>
-    <h1 class="page-title"><strong>世界史一問一答</strong></h1>
 
-    <section class="overview" aria-label="学習状況">
-      <div class="overview-top">
-        <span id="mode-label">すべての問題</span>
-        <span id="counter" class="numbers">— / —</span>
+    <section id="home-screen" aria-labelledby="home-title">
+      <h1 class="page-title" id="home-title"><strong>世界史一問一答</strong></h1>
+      <div class="panel round-panel">
+        <div class="overview-top"><strong id="round-label">1周目</strong><span id="round-counter" class="numbers"></span></div>
+        <progress id="round-progress" max="1" value="0" aria-label="周回の進行状況"></progress>
+        <div class="overview-top"><span class="muted" id="round-remaining"></span><button id="next-round" class="mini" type="button" hidden>次の周回へ</button></div>
       </div>
-      <progress id="progress" value="0" max="1" aria-label="出題の進行状況"></progress>
-      <div class="stats"><span>正解 <strong id="correct-count">0</strong></span><span>不正解 <strong id="wrong-count">0</strong></span><span>スキップ <strong id="skip-count">0</strong></span></div>
+      <div class="review-links">
+        <button type="button" class="review-link" id="missed-list"><span>分からなかったリスト</span><strong id="missed-count">0</strong></button>
+        <button type="button" class="review-link" id="pending-list"><span>保留リスト</span><strong id="pending-count">0</strong></button>
+      </div>
+      <div class="panel setup-panel">
+        <h2>クイズ</h2>
+        <div class="form-row"><label for="q-mode">対象</label><select id="q-mode"><option value="all">通常（周回内の未出題）</option><option value="missed">分からなかったのみ</option><option value="pending">保留中のみ</option></select></div>
+        <div class="form-row"><label for="q-count">問題数</label><select id="q-count"><option value="10">10問</option><option value="20">20問</option><option value="50">50問</option><option value="all">すべて</option></select></div>
+        <div class="form-row"><label for="q-sec">出題時間</label><select id="q-sec"></select></div>
+        <div class="form-row"><label for="q-eval-sec">評価時間</label><select id="q-eval-sec"></select></div>
+        <button id="quiz-start" class="primary wide" type="button">クイズ開始</button>
+        <p id="quiz-available" role="status" class="available"></p>
+      </div>
+      <section class="panel data-panel" aria-labelledby="data-heading">
+        <div><h2 id="data-heading">問題データ</h2><p id="total-count" class="muted"></p></div>
+        <button class="secondary" id="json-launcher" type="button">JSONを追加</button>
+      </section>
     </section>
 
-    <section id="quiz" class="quiz" aria-labelledby="question-label">
-      <div class="question-head"><h1 id="question-label">空欄に入る語句は？</h1><span class="question-num" id="question-num"></span></div>
-      <p id="question" class="question" aria-live="polite"></p>
-      <div class="actions" id="question-actions">
-        <button class="primary" id="reveal" type="button">答えを見る</button>
-        <button class="secondary" id="skip" type="button">スキップ</button>
-      </div>
-      <div class="actions result-actions" id="answer-actions" hidden>
-        <button id="wrong" class="secondary" type="button">覚えていなかった</button>
-        <button id="correct" class="primary" type="button">覚えていた</button>
-      </div>
+    <section id="session-screen" hidden aria-label="クイズ中">
+      <section class="overview session-overview" aria-label="学習状況">
+        <div class="overview-top"><span id="mode-label">すべての問題</span><div class="session-tools"><span id="counter" class="numbers"></span><button type="button" class="mini" id="end-quiz" data-no-sound>終了</button></div></div>
+        <progress id="progress" value="0" max="1" aria-label="出題の進行状況"></progress>
+        <div class="stats"><span>分かった <strong id="correct-count">0</strong></span><span>分からなかった <strong id="wrong-count">0</strong></span><span>保留 <strong id="skip-count">0</strong></span></div>
+      </section>
+      <section id="quiz" class="quiz" aria-labelledby="question-label">
+        <div class="question-head"><h1 id="question-label">空欄に入る語句は？</h1><span class="question-num" id="question-num"></span></div>
+        <div class="timer-row" id="timer-row" hidden><div class="timer-meta"><span id="timer-label"></span><button class="mini" id="pause-quiz" type="button" data-no-sound>一時停止</button></div><progress id="timer-progress" max="100" value="100" aria-label="残り時間"></progress></div>
+        <div class="question-body" id="question-body"><p id="question" class="question" aria-live="polite"></p></div>
+        <div class="actions question-actions" id="question-actions">
+          <button class="secondary" id="skip" data-no-sound type="button">スキップ</button>
+          <button class="primary" id="reveal" data-no-sound type="button">答えを見る</button>
+        </div>
+        <div class="actions result-actions" id="answer-actions" hidden>
+          <button id="wrong" class="secondary" data-no-sound type="button">分からなかった</button>
+          <button id="correct" class="primary" data-no-sound type="button">分かった</button>
+          <button id="pending" class="secondary pending-button" data-no-sound type="button">保留する</button>
+        </div>
+        <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
+      </section>
     </section>
 
-    <section id="complete" class="quiz complete" hidden>
-      <h1 id="complete-title">一周完了</h1>
-      <p id="complete-summary"></p>
-      <button class="primary" id="again" type="button">もう一周する</button>
-      <button class="secondary" id="review" type="button">苦手な問題だけ復習</button>
+    <section id="complete" class="quiz complete" hidden aria-labelledby="complete-title">
+      <h1 id="complete-title">クイズ結果</h1>
+      <div class="result-grid"><div><strong id="result-total">0</strong><span>出題</span></div><div><strong id="result-correct">0</strong><span>分かった</span></div><div><strong id="result-wrong">0</strong><span>分からなかった</span></div><div><strong id="result-pending">0</strong><span>保留</span></div></div>
+      <p id="complete-summary" class="muted"></p>
+      <button class="primary" id="again" type="button">クイズ設定に戻る</button>
+      <button class="secondary" id="result-missed" type="button">分からなかったリスト</button>
+      <button class="secondary" id="result-pending-list" type="button">保留リスト</button>
     </section>
 
-    <footer class="footer">
-      <span id="total-count"></span>
-      <span class="keyboard-help">Space で解答表示</span>
-    </footer>
+    <section id="review-screen" hidden aria-labelledby="review-title">
+      <button class="text-button back-button" id="review-back" type="button">← クイズ設定</button>
+      <div class="review-heading"><h1 id="review-title"></h1><span id="review-total" class="muted"></span></div>
+      <div class="panel review-panel"><p id="review-note" class="muted"></p><button class="primary wide" id="review-start" type="button">このリストから出題</button><div id="review-items"></div></div>
+    </section>
+
+    <footer class="footer"><span>ROGO v04</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
   </main>
 
   <dialog id="settings">
     <form method="dialog" class="dialog-inner">
       <div class="dialog-head"><h2>学習設定</h2><button class="text-button" value="close" aria-label="閉じる">閉じる</button></div>
       <div class="setting-group">
-        <h3>出題範囲</h3>
-        <button class="setting-option" type="button" data-mode="all"><span>すべての問題</span><span id="all-total"></span></button>
-        <button class="setting-option" type="button" data-mode="review"><span>苦手な問題</span><span id="review-total"></span></button>
+        <h3>効果音</h3>
+        <div class="form-row"><label for="sound-enabled">タップ音・クイズ音</label><input id="sound-enabled" type="checkbox" checked></div>
+        <div class="form-row"><label for="sound-volume">音量</label><div class="volume-control"><input id="sound-volume" type="range" min="0" max="100" step="5" value="35"><output id="sound-value" for="sound-volume">35%</output></div></div>
+        <p id="sound-note" class="muted"></p><button type="button" id="sound-preview" class="secondary wide" data-no-sound>試聴する</button>
       </div>
-      <p class="muted">範囲を変更すると、新しい出題順になります。学習履歴はこのブラウザに保存されます。</p>
-      <button class="danger" id="reset" type="button">学習履歴をリセット</button>
+      <div class="setting-group">
+        <h3>クイズ演出</h3><div class="form-row"><label for="quiz-effects">紙吹雪・評価アニメーション</label><input type="checkbox" id="quiz-effects" checked></div>
+      </div>
+      <div class="setting-group"><h3>学習履歴</h3><p class="muted">学習履歴はこのブラウザに保存されます。</p><button class="danger" id="reset" type="button">学習履歴をリセット</button></div>
     </form>
   </dialog>
   <!-- 問題データ -->
@@ -281,17 +410,12 @@ window.QUESTION_DATA = [
     loadError = "保存済みの問題を読み取れません。データは変更していません。";
   }
   window.QUESTION_DATA = base.concat(imported);
-  const launcher = document.createElement("button");
-  launcher.type = "button";
-  launcher.className = "secondary";
-  launcher.textContent = "JSONを取り込む";
-  launcher.style.marginBottom = "16px";
-  document.getElementById("quiz").before(launcher);
+  const launcher = document.getElementById("json-launcher");
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby", "json-title");
   dialog.innerHTML = '<div class="dialog-inner">'
     + '<div class="dialog-head"><h2 id="json-title">JSONを取り込む</h2><button type="button" class="text-button" id="json-close">閉じる</button></div>'
-    + '<p class="muted">JSONを貼り付けるかファイルを選んでください。問題はこのブラウザに保存されます。追加後は出題を最初から始めますが、学習記録は残ります。</p>'
+    + '<p class="muted">JSONを貼り付けるかファイルを選んでください。問題はこのブラウザに保存されます。追加後はクイズ設定画面に戻ります。学習記録は残ります。</p>'
     + '<label for="json-file">ファイルを選択</label><input id="json-file" type="file" accept=".json,application/json" style="display:block;margin:8px 0 16px">'
     + '<label for="json-text">JSON</label><textarea id="json-text" style="display:block;width:100%;box-sizing:border-box;min-height:150px;margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit"></textarea>'
     + '<p id="json-status" class="muted" role="status"></p><button type="button" id="json-add" class="primary">問題を追加</button></div>';
@@ -326,166 +450,491 @@ window.QUESTION_DATA = [
   <script>
 (() => {
   "use strict";
-  const STORAGE_KEY = "world-history-quiz:v1";
   const $ = id => document.getElementById(id);
-  // Every individual target (including repeated terms in different sentences) has its own ID.
-  const ids = new Set();
-  const questions = [];
+  const STORAGE_KEY = "world-history-quiz:v1";
+  const ROUND_KEY = "rogo-round-v1";
+  const QUIZ_PREFS_KEY = "rogo-quiz-prefs-v1";
+  const MODE_LABELS = {all:"通常（未出題）",missed:"分からなかったのみ",pending:"保留中のみ"};
+  const TIMES = [0,3,5,8,10,15,20,30,45,60];
+  const COUNTS = ["10","20","50","all"];
+  const ids = new Set(), questions = [];
   for (const source of window.QUESTION_DATA || []) {
     for (const segment of source.segments) {
       if (typeof segment === "string") continue;
       const id = source.id + "/" + segment.id;
       if (ids.has(id)) throw new Error("出題IDが重複しています: " + id);
       if (typeof segment.text !== "string" || !segment.text.trim()) throw new Error("語句が空です: " + id);
-      ids.add(id);
-      questions.push({ id, source, target: segment });
+      ids.add(id); questions.push({id,source,target:segment});
     }
   }
-
-  function loadRecords() {
+  function readObject(key) {
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-      return Object.fromEntries(Object.entries(parsed).filter(([id, record]) =>
-        ids.has(id) && record && ["correct", "wrong", "skip"].includes(record.last)));
+      const value = JSON.parse(localStorage.getItem(key) || "null");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch { return {}; }
   }
-
-  let records = loadRecords();
-  let queue = [];
-  let index = 0;
-  let revealed = false;
-  let mode = "all";
-  let stats = { correct: 0, wrong: 0, skip: 0 };
-  const isWeak = q => ["wrong", "skip"].includes(records[q.id]?.last);
-  const reviewQuestions = () => questions.filter(isWeak);
-  const shuffle = arr => {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  };
-
-  function updateCounters() {
-    $("mode-label").textContent = mode === "all" ? "すべての問題" : "苦手な問題";
-    $("counter").textContent = Math.min(index + 1, queue.length) + " / " + queue.length;
-    $("progress").max = Math.max(1, queue.length);
-    $("progress").value = index;
-    $("correct-count").textContent = stats.correct;
-    $("wrong-count").textContent = stats.wrong;
-    $("skip-count").textContent = stats.skip;
-    $("total-count").textContent = questions.length + "問収録";
-    $("all-total").textContent = questions.length + "問";
-    $("review-total").textContent = reviewQuestions().length + "問";
-    document.querySelectorAll("[data-mode]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-    });
+  function writeObject(key,value) {
+    try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch { return false; }
   }
-
-  function renderQuestion() {
-    updateCounters();
-    const item = queue[index];
-    $("quiz").hidden = !item;
-    $("complete").hidden = !!item;
-    if (!item) {
-      $("complete-title").textContent = queue.length ? "一周完了" : "出題できる問題がありません";
-      $("complete-summary").textContent = queue.length
-        ? queue.length + "問中 " + stats.correct + "問正解。"
-        : "出題範囲を変更するか、問題データを追加してください。";
-      $("review").disabled = !reviewQuestions().length;
-      return;
+  const countValue = v => Number.isFinite(Number(v)) ? Math.max(0,Math.floor(Number(v))) : 0;
+  function loadRecords() {
+    const result = Object.create(null);
+    for (const [id, record] of Object.entries(readObject(STORAGE_KEY))) {
+      if (!ids.has(id) || !record || typeof record !== "object") continue;
+      if (!["correct","wrong","skip"].includes(record.last)) continue;
+      result[id] = {
+        ...record, correct:countValue(record.correct), wrong:countValue(record.wrong), skip:countValue(record.skip),
+        // Preserve the old app's current review membership on migration (no resurrection of older, resolved mistakes).
+        missed:typeof record.missed === "boolean" ? record.missed : record.last === "wrong",
+        pending:typeof record.pending === "boolean" ? record.pending : record.last === "skip"
+      };
     }
-    $("question-num").textContent = "";
-    const fragment = document.createDocumentFragment();
-    for (const segment of item.source.segments) {
-      if (typeof segment === "string") {
-        fragment.append(document.createTextNode(segment));
-        continue;
-      }
-      const span = document.createElement("span");
-      if (segment === item.target) {
-        if (!revealed) {
-          span.className = "blank";
-          span.setAttribute("role", "img");
-          span.setAttribute("aria-label", "空欄");
-          // No answer text, width calculation, title, or data-answer attribute in the hidden box.
-        } else {
-          span.className = "revealed";
-          span.textContent = segment.text;
-        }
-      } else {
-        if (segment.kind === "pink") span.className = "hint";
-        span.textContent = segment.text;
-      }
+    return result;
+  }
+  let records = loadRecords();
+  let rawRound = readObject(ROUND_KEY);
+  let round = Number.isInteger(rawRound.number)&&rawRound.number>0?rawRound.number:1;
+  let seen = new Set(Array.isArray(rawRound.seen)?rawRound.seen.filter(id=>ids.has(id)):[]);
+  const saveRound = () => writeObject(ROUND_KEY,{number:round,seen:[...seen]});
+  const oldPrefs = readObject(QUIZ_PREFS_KEY);
+  let prefs = {
+    mode:Object.prototype.hasOwnProperty.call(MODE_LABELS,oldPrefs.mode)?oldPrefs.mode:"all",
+    count:COUNTS.includes(oldPrefs.count)?oldPrefs.count:"20",
+    questionTime:TIMES.includes(oldPrefs.questionTime)?oldPrefs.questionTime:0,
+    answerTime:TIMES.includes(oldPrefs.answerTime)?oldPrefs.answerTime:0
+  };
+  let screen = "home", session = null, listMode = "missed", timer = null, advanceTimer = null;
+  let clock = null;
+  const isMissed = q => records[q.id]?.missed === true;
+  const isPending = q => records[q.id]?.pending === true;
+  function pool(mode) {
+    return questions.filter(q=>mode==="missed"?isMissed(q):mode==="pending"?isPending(q):!seen.has(q.id));
+  }
+  function shuffle(items) {
+    const copy = [...items];
+    for(let i=copy.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; }
+    return copy;
+  }
+  function screenTo(next) {
+    screen = next;
+    $("home-screen").hidden = next!=="home";
+    $("session-screen").hidden = next!=="quiz";
+    $("complete").hidden = next!=="complete";
+    $("review-screen").hidden = next!=="review";
+    $("menu-btn").hidden = next==="quiz";
+    $("keyboard-help").hidden = next!=="quiz";
+    window.scrollTo(0,0);
+  }
+  function readPrefs() {
+    prefs = {mode:$("q-mode").value,count:$("q-count").value,questionTime:Number($("q-sec").value),answerTime:Number($("q-eval-sec").value)};
+    writeObject(QUIZ_PREFS_KEY,prefs);
+  }
+  function syncSetup() {
+    $("q-mode").value=prefs.mode; $("q-count").value=prefs.count;
+    $("q-sec").value=String(prefs.questionTime); $("q-eval-sec").value=String(prefs.answerTime);
+    const remaining=pool("all").length, done=questions.length-remaining, available=pool(prefs.mode).length;
+    const chosen=prefs.count==="all"?available:Math.min(available,Number(prefs.count));
+    $("round-label").textContent=round+"周目";
+    $("round-counter").textContent=done+" / "+questions.length;
+    $("round-progress").max=Math.max(1,questions.length); $("round-progress").value=done;
+    $("round-remaining").textContent="残り "+remaining+" 問";
+    $("next-round").hidden=!(questions.length>0&&remaining===0);
+    $("missed-count").textContent=pool("missed").length;
+    $("pending-count").textContent=pool("pending").length;
+    $("total-count").textContent=questions.length+"問収録";
+    $("quiz-start").disabled=available===0;
+    $("quiz-available").textContent=available?("出題可能 "+available+" 問"+(chosen!==available?" ・ 今回 "+chosen+" 問":"")):(prefs.mode==="all"&&questions.length?"周回完了。次の周回へ進めます。":"対象の問題がありません。");
+  }
+  function stopClock() {
+    if(timer!==null)clearInterval(timer);
+    timer=null; clock=null;
+  }
+  function cancelAdvance() {
+    if(advanceTimer!==null)clearTimeout(advanceTimer);
+    advanceTimer=null;
+  }
+  function goHome() {
+    stopClock(); cancelAdvance(); clearRatingConfetti();
+    session=null; screenTo("home"); syncSetup();
+  }
+  function nextRound() {
+    if(!questions.length||pool("all").length) return;
+    round++; seen.clear(); saveRound();
+    prefs.mode="all"; writeObject(QUIZ_PREFS_KEY,prefs); syncSetup();
+  }
+  function startQuiz(fromList=false) {
+    if(session&&screen==="quiz") return;
+    if(!fromList) readPrefs();
+    const mode=fromList?listMode:prefs.mode;
+    let queue=shuffle(pool(mode));
+    if(!fromList&&prefs.count!=="all")queue=queue.slice(0,Number(prefs.count));
+    if(!queue.length) { goHome(); return; }
+    stopClock(); cancelAdvance(); clearRatingConfetti();
+    session={mode,queue,index:0,phase:"question",stats:{correct:0,wrong:0,skip:0},questionTime:prefs.questionTime,answerTime:prefs.answerTime};
+    screenTo("quiz"); renderQuestion();
+  }
+  function updateCounters() {
+    if(!session)return;
+    $("mode-label").textContent=MODE_LABELS[session.mode];
+    $("counter").textContent=Math.min(session.index+1,session.queue.length)+" / "+session.queue.length;
+    $("progress").max=Math.max(1,session.queue.length); $("progress").value=session.index+(session.phase==="rated"?1:0);
+    $("correct-count").textContent=session.stats.correct; $("wrong-count").textContent=session.stats.wrong; $("skip-count").textContent=session.stats.skip;
+  }
+  function questionFragment(item,visible=false,full=false) {
+    const fragment=document.createDocumentFragment();
+    for(const segment of item.source.segments) {
+      if(typeof segment==="string") { fragment.append(document.createTextNode(segment)); continue; }
+      const span=document.createElement("span");
+      if(segment===item.target) {
+        if(!visible) {span.className="blank"; span.setAttribute("role","img");span.setAttribute("aria-label","空欄");}
+        else {span.className="revealed";span.textContent=segment.text;}
+      } else {if(segment.kind==="pink")span.className="hint";span.textContent=segment.text;}
       fragment.append(span);
     }
-    $("question").replaceChildren(fragment);
-    $("question-actions").hidden = revealed;
-    $("answer-actions").hidden = !revealed;
+    return fragment;
   }
-
-  function start(nextMode) {
-    mode = nextMode;
-    queue = shuffle(mode === "all" ? questions : reviewQuestions());
-    index = 0;
-    revealed = false;
-    stats = { correct: 0, wrong: 0, skip: 0 };
-    renderQuestion();
+  function enableQuizButtons(enabled) {
+    for(const id of ["skip","reveal","correct","wrong","pending","pause-quiz"]) $(id).disabled=!enabled;
   }
-
-  function reveal() {
-    if (!queue[index] || revealed) return;
-    revealed = true;
-    renderQuestion();
+  function clearCardEffect() {
+    $("quiz").classList.remove("rate-no","rate-pending","rate-yes","answer-pop");
+    $("rating-status").textContent="";
   }
-
-  function grade(result) {
-    const item = queue[index];
-    if (!item) return;
-    if (result !== "skip" && !revealed) return;
-    const previous = records[item.id] || {};
-    records[item.id] = {
-      last: result,
-      correct: (previous.correct || 0) + Number(result === "correct"),
-      wrong: (previous.wrong || 0) + Number(result === "wrong"),
-      skip: (previous.skip || 0) + Number(result === "skip")
-    };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
-    stats[result]++;
-    index++;
-    revealed = false;
-    renderQuestion();
+  function renderQuestion() {
+    if(!session||screen!=="quiz")return;
+    stopClock(); clearCardEffect(); enableQuizButtons(true); updateCounters();
+    const item=session.queue[session.index]; if(!item) { showComplete(); return; }
+    const revealed=session.phase==="answer";
+    $("question-label").textContent=revealed?"解答":"空欄に入る語句は？";
+    $("question-num").textContent="";
+    $("question").replaceChildren(questionFragment(item,revealed));
+    $("question-actions").hidden=revealed; $("answer-actions").hidden=!revealed;
+    const seconds=revealed?session.answerTime:session.questionTime;
+    beginClock(seconds);
+    if(revealed&&quizEffectsAllowed()) $("quiz").classList.add("answer-pop");
   }
-
-  $("reveal").addEventListener("click", reveal);
-  $("skip").addEventListener("click", () => grade("skip"));
-  $("correct").addEventListener("click", () => grade("correct"));
-  $("wrong").addEventListener("click", () => grade("wrong"));
-  $("again").addEventListener("click", () => start(mode));
-  $("review").addEventListener("click", () => start("review"));
-  $("menu-btn").addEventListener("click", () => { updateCounters(); $("settings").showModal(); });
-  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-    $("settings").close();
-    start(button.dataset.mode);
-  }));
-  $("reset").addEventListener("click", () => {
-    if (!window.confirm("すべての正誤履歴を消去しますか？")) return;
-    records = {};
-    try { localStorage.removeItem(STORAGE_KEY); } catch {}
-    $("settings").close();
-    start("all");
-  });
-  document.addEventListener("keydown", event => {
-    if (document.querySelector("dialog[open]") || !queue[index] || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (event.code === "Space" && !revealed && !["BUTTON", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
-      event.preventDefault(); reveal();
+  function paintClock() {
+    const active=!!clock;
+    $("timer-row").hidden=!active;
+    $("question-body").classList.toggle("timer-active",active);
+    $("question-body").classList.toggle("is-paused",active&&clock.paused);
+    if(!active)return;
+    $("timer-label").textContent=(clock.paused?"一時停止中 ・ ":"")+Math.ceil(clock.left/1000)+" 秒";
+    $("timer-progress").value=100*clock.left/clock.duration;
+    $("pause-quiz").textContent=clock.paused?"再開":"一時停止";
+    $("pause-quiz").setAttribute("aria-pressed",String(clock.paused));
+  }
+  function beginClock(seconds) {
+    stopClock();
+    if(seconds>0&&session) {
+      clock={owner:session,index:session.index,phase:session.phase,duration:seconds*1000,left:seconds*1000,deadline:performance.now()+seconds*1000,paused:false};
+      timer=setInterval(tick,60);
     }
-    if (revealed && event.key === "1") grade("wrong");
-    if (revealed && event.key === "2") grade("correct");
+    paintClock();
+  }
+  function tick() {
+    if(!clock||clock.owner!==session||screen!=="quiz"||clock.index!==session.index||clock.phase!==session.phase||clock.paused)return;
+    const phase=clock.phase;
+    clock.left=Math.max(0,clock.deadline-performance.now()); paintClock();
+    if(clock.left<=0) { stopClock(); if(phase==="question") reveal(); else grade("skip"); }
+  }
+  function togglePause(silent=false) {
+    if(!clock||screen!=="quiz")return;
+    if(!clock.paused) {
+      clock.left=Math.max(0,clock.deadline-performance.now()); clock.paused=true;
+      if(timer!==null)clearInterval(timer);timer=null;
+      if(!silent)playSound("pause");
+    } else {
+      clock.paused=false;clock.deadline=performance.now()+clock.left;timer=setInterval(tick,60);
+      if(!silent)playSound("resume");
+    }
+    paintClock();
+  }
+  function reveal() {
+    if(screen!=="quiz"||!session||session.phase!=="question")return;
+    stopClock(); session.phase="answer"; playSound("reveal",true); renderQuestion();
+  }
+  function recordRating(item,result) {
+    const previous=records[item.id]||{correct:0,wrong:0,skip:0,missed:false,pending:false};
+    records[item.id]={
+      ...previous,last:result,
+      correct:(previous.correct||0)+Number(result==="correct"),
+      wrong:(previous.wrong||0)+Number(result==="wrong"),
+      skip:(previous.skip||0)+Number(result==="skip"),
+      missed:result==="wrong"||previous.missed===true,
+      pending:result==="skip"
+    };
+    seen.add(item.id); writeObject(STORAGE_KEY,records); saveRound();
+  }
+  function grade(result) {
+    if(screen!=="quiz"||!session||!["correct","wrong","skip"].includes(result))return;
+    if(session.phase!=="answer"&&!(result==="skip"&&session.phase==="question"))return;
+    const owner=session, index=owner.index, item=owner.queue[index], wasMissed=isMissed(item);
+    if(!item)return;
+    stopClock(); paintClock();
+    recordRating(item,result); owner.stats[result]++; owner.phase="rated";
+    updateCounters(); enableQuizButtons(false);
+    playSound(result==="correct"?"yes":result==="wrong"?"no":"pending",true);
+    $("rating-status").textContent=result==="correct"?"分かった":result==="wrong"?"分からなかった":"保留に追加";
+    const effects=quizEffectsAllowed();
+    if(effects) $("quiz").classList.add(result==="correct"?"rate-yes":result==="wrong"?"rate-no":"rate-pending");
+    const advance=()=>{
+      advanceTimer=null;
+      if(session!==owner||screen!=="quiz"||owner.index!==index||owner.phase!=="rated")return;
+      owner.index++; owner.phase="question";
+      if(owner.index>=owner.queue.length){
+        showComplete();
+        ratingConfetti(owner.stats.correct===owner.queue.length?"perfect":"finished");
+      } else {
+        renderQuestion();
+        if(result==="correct")ratingConfetti(wasMissed?"gold":"yes");
+      }
+    };
+    // No new timer or input until the outgoing feedback animation has finished.
+    if(effects) advanceTimer=setTimeout(advance,result==="correct"?110:result==="wrong"?220:230);
+    else advance();
+  }
+  function showComplete() {
+    if(!session)return;
+    stopClock(); cancelAdvance(); screenTo("complete");
+    const s=session.stats;
+    $("result-total").textContent=s.correct+s.wrong+s.skip; $("result-correct").textContent=s.correct;
+    $("result-wrong").textContent=s.wrong; $("result-pending").textContent=s.skip;
+    $("complete-summary").textContent=round+"周目 ・ 残り "+pool("all").length+" 問";
+  }
+  function requestExit() {
+    if(!session||screen!=="quiz")return;
+    const wasRunning=clock&&!clock.paused;
+    if(wasRunning)togglePause(true);
+    playSound("tap",true);
+    if(!window.confirm("クイズを終了しますか？")){
+      if(wasRunning&&clock&&clock.paused)togglePause(true);
+      return;
+    }
+    // As in Ayu, a revealed but not yet rated question is retained for review.
+    if(session.phase==="answer")recordRating(session.queue[session.index],"skip");
+    goHome();
+  }
+  function showReview(mode) {
+    stopClock(); cancelAdvance(); clearRatingConfetti();session=null;listMode=mode; screenTo("review"); renderReview();
+  }
+  function renderReview() {
+    const rows=pool(listMode), missed=listMode==="missed", wrap=$("review-items");
+    $("review-title").textContent=missed?"分からなかったリスト":"保留リスト";
+    $("review-total").textContent=rows.length+" 問"; $("review-start").disabled=!rows.length;
+    $("review-note").textContent=missed?"正解しても自動では消えません。覚えた問題はリストから削除できます。":"保留した問題をまとめて確認・評価できます。";
+    const fragment=document.createDocumentFragment();
+    if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent="該当する問題はありません。";fragment.append(p);}
+    for(const item of rows){
+      const detail=document.createElement("details");detail.className="review-item";
+      const summary=document.createElement("summary");summary.textContent=item.target.text;detail.append(summary);
+      const body=document.createElement("p");body.append(questionFragment(item,true));detail.append(body);
+      const actions=document.createElement("div");actions.className="actions";
+      if(missed){
+        const button=document.createElement("button");button.type="button";button.className="secondary remove-missed";button.textContent="リストから削除";actions.style.gridTemplateColumns="1fr";
+        button.addEventListener("click",()=>{if(!records[item.id])return;records[item.id].missed=false;writeObject(STORAGE_KEY,records);renderReview();});actions.append(button);
+      }else{
+        for(const [label,result] of [["分からなかった","wrong"],["分かった","correct"]]){
+          const button=document.createElement("button");button.type="button";button.className=result==="correct"?"primary":"secondary";button.textContent=label;button.setAttribute("data-no-sound","");
+          button.addEventListener("click",()=>{if(!isPending(item))return;recordRating(item,result);playSound(result==="correct"?"yes":"no",true);renderReview();});actions.append(button);
+        }
+      }
+      detail.append(actions);fragment.append(detail);
+    }
+    wrap.replaceChildren(fragment);
+  }
+  function resetProgress() {
+    if(!window.confirm("すべての学習履歴と周回記録を消去しますか？ 問題データは残ります。"))return;
+    records=Object.create(null); seen.clear(); round=1;
+    try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(ROUND_KEY);}catch{}
+    $("settings").close(); goHome();
+  }
+
+  // Locally generated short audio and original Ayu-style paper particles.
+const SOUND_KEY='rogo-sound-v1';
+let soundPrefs={enabled:true,volume:35};
+try{const v=JSON.parse(localStorage.getItem(SOUND_KEY)||'null');if(v&&typeof v==='object'){soundPrefs.enabled=v.enabled!==false;if(Number.isFinite(v.volume))soundPrefs.volume=Math.min(100,Math.max(0,Math.round(v.volume)))}}catch{}
+let soundContext=null, soundLast=-Infinity;
+const soundMobile=/iPad|iPhone|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function soundMixingAvailable(){try{return !!navigator.audioSession&&'type' in navigator.audioSession}catch{return false}}
+function soundAllowed(){return !!(window.AudioContext||window.webkitAudioContext)&&(!soundMobile||soundMixingAvailable())}
+function saveSoundPrefs(){try{localStorage.setItem(SOUND_KEY,JSON.stringify(soundPrefs))}catch{}}
+function prepareSoundContext(){
+ if(!soundAllowed())return null;
+ // Configure mixing BEFORE constructing or resuming Web Audio. On mobile fail silent.
+ if(soundMixingAvailable()){try{navigator.audioSession.type='ambient';if(navigator.audioSession.type!=='ambient'&&soundMobile)return null}catch{if(soundMobile)return null}}
+ if(!soundContext||soundContext.state==='closed')soundContext=new (window.AudioContext||window.webkitAudioContext)();
+ return soundContext;
+}
+const soundTones={tap:[[620,0,.060,.65]],open:[[660,0,.070,.75],[880,.028,.056,.28]],close:[[500,0,.055,.55]],reveal:[[690,0,.090,.80],[920,.045,.080,.38]],yes:[[740,0,.100,.80],[990,.065,.115,.65]],no:[[520,0,.100,.65],[440,.055,.090,.38]],pending:[[570,0,.085,.44],[490,.065,.105,.3]],pause:[[480,0,.060,.55]],resume:[[620,0,.065,.55]]};
+function synthSound(ctx,kind){if(!soundPrefs.enabled||!soundPrefs.volume||document.hidden||ctx.state!=='running')return;const start=ctx.currentTime+.008,level=(soundPrefs.volume/100)*.16;for(const [hz,offset,dur,amp] of soundTones[kind]||soundTones.tap){const t=start+offset;for(const [ratio,weight] of [[1,1],[2.01,.075]]){const oscillator=ctx.createOscillator(),gain=ctx.createGain();oscillator.type='sine';oscillator.frequency.value=hz*ratio;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level*amp*weight,t+.006);gain.gain.exponentialRampToValueAtTime(.00001,t+dur);oscillator.connect(gain);gain.connect(ctx.destination);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect()};oscillator.start(t);oscillator.stop(t+dur+.005)}}}
+function playSound(kind='tap',force=false){if(!soundPrefs.enabled||!soundPrefs.volume||document.hidden)return;const now=performance.now();if(!force&&now-soundLast<65)return;soundLast=now;try{const ctx=prepareSoundContext();if(!ctx)return;if(ctx.state==='running')synthSound(ctx,kind);else ctx.resume().then(()=>{if(performance.now()-now<350)synthSound(ctx,kind)}).catch(()=>{})}catch{/* Sound is optional; never interfere with studying. */}}
+// pieces decelerate, flip and drift down under gravity. Rendering is independent of quiz timing.
+let confettiCanvas=null,confettiContext=null,confettiFrame=null,confettiParticles=[];
+let confettiWidth=0,confettiHeight=0,confettiDpr=0;
+function clearRatingConfetti(){
+ if(confettiFrame!==null)cancelAnimationFrame(confettiFrame);
+ confettiFrame=null;confettiParticles=[];
+ if(confettiCanvas)confettiCanvas.remove();
+ confettiCanvas=null;confettiContext=null;confettiWidth=0;confettiHeight=0;confettiDpr=0;
+}
+function makeConfettiParticle(kind,side,t){
+ const r=Math.random,full=kind==='finished'||kind==='perfect',gold=kind==='gold'||kind==='perfect';
+ const colors=gold?['#d5a94f','#b48a40','#e9c979','#fae8b7','#f9f5e9','#86bacc']:['#438da5','#78b4c7','#a7d2df','#d2e8f0','#f5f9fa','#95acb4'];
+ const inward=side===0?1:-1;
+ return {
+   start:t+r()*44,origin:side===0 ? .11+r()*.055 : .89-r()*.055,
+   drift:inward*(.10+r()*.46)+(r()-.5)*.16,
+   rise:.60+r()*.39,apex:.40+r()*.23,fall:.43+r()*.30,
+   wind:(r()-.5)*.095,wave:.012+r()*.025,
+   phase:r()*Math.PI*2,flutter:6+r()*8,flip:7+r()*12,
+   angle:r()*Math.PI*2,spin:(r()-.5)*9,
+   width:5+r()*7,height:10+r()*(full?12:8),
+   color:colors[Math.floor(r()*colors.length)],back:gold?'#e8d8ac':'#cadde1'
+ };
+}
+function confettiPosition(p,now,w,h){
+ const t=(now-p.start)/1000;
+ if(t<0)return null;
+ const rising=t<=p.apex,d=Math.max(0,t-p.apex);
+ // Ballistic ascent with a continuous, drag-limited fall after the apex.
+ const riseProgress=1-Math.pow(Math.max(0,1-t/p.apex),2);
+ const fallDistance=p.fall*(d-(1-Math.exp(-5*d))/5);
+ const flutter=(Math.sin(p.phase+d*p.flutter)-Math.sin(p.phase))*(1-Math.exp(-5*d));
+ const x=(p.origin+p.drift*(1-Math.exp(-3.7*t))+p.wind*d+p.wave*flutter)*w;
+ const y=h+12-p.rise*h*riseProgress+fallDistance*h+(rising?0:flutter*3.5);
+ return {x,y,t,d};
+}
+function drawRatingConfetti(now){
+ confettiFrame=null;
+ if(!quizEffectsAllowed()||document.hidden||!confettiCanvas||!confettiContext){clearRatingConfetti();return}
+ const w=confettiCanvas.clientWidth,h=confettiCanvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+ if(!w||!h){clearRatingConfetti();return}
+ const ctx=confettiContext;
+ if(w!==confettiWidth||h!==confettiHeight||dpr!==confettiDpr){
+   confettiWidth=w;confettiHeight=h;confettiDpr=dpr;
+   confettiCanvas.width=Math.round(w*dpr);confettiCanvas.height=Math.round(h*dpr);
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const alive=[];
+ for(const p of confettiParticles){
+   const pos=confettiPosition(p,now,w,h);
+   if(!pos){alive.push(p);continue}
+   const {x,y,t,d}=pos;
+   if(t>3.7||(d>0&&y>h+32))continue;
+   alive.push(p);
+   if(y>h+20||x<-35||x>w+35)continue;
+   // Changing projected width and color show each paper's front and back as it flips.
+   const turn=p.angle+p.spin*(1-Math.exp(-1.7*t))+.65*Math.sin(p.phase+d*5);
+   const flip=Math.cos(p.phase+t*p.flip);
+   const squeeze=.16+.84*Math.abs(flip);
+   ctx.save();ctx.translate(x,y);ctx.rotate(turn);ctx.scale(squeeze,1);
+   ctx.fillStyle=flip>=0?p.color:p.back;
+   ctx.fillRect(-p.width/2,-p.height/2,p.width,p.height);
+   ctx.restore();
+ }
+ confettiParticles=alive;
+ if(alive.length)confettiFrame=requestAnimationFrame(drawRatingConfetti);else clearRatingConfetti();
+}
+function ratingConfetti(kind){
+ if(!quizEffectsAllowed()||document.hidden)return;
+ if(!confettiCanvas){
+   const canvas=document.createElement('canvas');canvas.className='quiz-confetti';canvas.setAttribute('aria-hidden','true');
+   const context=canvas.getContext('2d');if(!context)return;
+   confettiCanvas=canvas;confettiContext=context;document.body.appendChild(canvas);
+ }
+ const count=kind==='finished'||kind==='perfect'?96:60,now=performance.now();
+ for(let j=0;j<count;j++)confettiParticles.push(makeConfettiParticle(kind,j%2,now));
+ // A rapid run can overlap bursts, but cannot produce an unbounded number of particles.
+ if(confettiParticles.length>240)confettiParticles.splice(0,confettiParticles.length-240);
+ if(confettiFrame===null)confettiFrame=requestAnimationFrame(drawRatingConfetti);
+}
+  const EFFECT_KEY="rogo-effects-v1";
+  let quizEffectsEnabled=true;
+  try{quizEffectsEnabled=localStorage.getItem(EFFECT_KEY)!=="off";}catch{}
+  function quizEffectsAllowed(){return quizEffectsEnabled&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
+  function syncSoundControls(){
+    $("sound-enabled").checked=soundPrefs.enabled;
+    $("sound-volume").value=String(soundPrefs.volume);
+    $("sound-volume").disabled=!soundPrefs.enabled;
+    $("sound-value").textContent=soundPrefs.volume+"%";
+    $("sound-preview").disabled=!soundPrefs.enabled||!soundPrefs.volume||!soundAllowed();
+    $("sound-note").textContent=soundAllowed()?"漢文鮎と同じ短い効果音です。対応端末では他の音楽と同時再生します。":"音楽の中断を避けるため、この環境では効果音を再生しません。";
+    $("quiz-effects").checked=quizEffectsEnabled;
+  }
+  $("sound-enabled").addEventListener("change",()=>{
+    soundPrefs.enabled=$("sound-enabled").checked;saveSoundPrefs();syncSoundControls();
+    if(soundPrefs.enabled)playSound("tap",true);
+    else if(soundContext&&soundContext.state==="running")soundContext.suspend().catch(()=>{});
   });
-  start("all");
+  $("sound-volume").addEventListener("input",()=>{soundPrefs.volume=Math.min(100,Math.max(0,Number($("sound-volume").value)||0));saveSoundPrefs();syncSoundControls();});
+  $("sound-preview").addEventListener("click",()=>playSound("yes",true));
+  $("quiz-effects").addEventListener("change",()=>{quizEffectsEnabled=$("quiz-effects").checked;try{localStorage.setItem(EFFECT_KEY,quizEffectsEnabled?"on":"off");}catch{}if(!quizEffectsEnabled)clearRatingConfetti();});
+  // Generic click feedback. Quiz controls explicitly play their own tone and are excluded.
+  document.addEventListener("click",event=>{
+    if(!event.isTrusted||!(event.target instanceof Element))return;
+    const button=event.target.closest("button,summary");
+    if(!button||button.disabled||button.closest("[data-no-sound]"))return;
+    if(button.matches("summary"))playSound(button.parentElement.open?"close":"open");
+    else playSound("tap");
+  },true);
+  for(const id of ["q-sec","q-eval-sec"]){
+    for(const seconds of TIMES){const option=document.createElement("option");option.value=String(seconds);option.textContent=seconds?seconds+"秒":"なし";$(id).append(option);}
+  }
+  for(const id of ["q-mode","q-count","q-sec","q-eval-sec"]){
+    $(id).addEventListener("change",()=>{readPrefs();syncSetup();playSound("tap");});
+  }
+  $("quiz-start").addEventListener("click",()=>startQuiz());
+  $("next-round").addEventListener("click",nextRound);
+  $("missed-list").addEventListener("click",()=>showReview("missed"));
+  $("pending-list").addEventListener("click",()=>showReview("pending"));
+  $("review-back").addEventListener("click",goHome);
+  $("review-start").addEventListener("click",()=>startQuiz(true));
+  $("result-missed").addEventListener("click",()=>showReview("missed"));
+  $("result-pending-list").addEventListener("click",()=>showReview("pending"));
+  $("again").addEventListener("click",goHome);
+  $("reveal").addEventListener("click",reveal);
+  $("skip").addEventListener("click",()=>grade("skip"));
+  $("pending").addEventListener("click",()=>grade("skip"));
+  $("correct").addEventListener("click",()=>grade("correct"));
+  $("wrong").addEventListener("click",()=>grade("wrong"));
+  $("end-quiz").addEventListener("click",requestExit);
+  $("pause-quiz").addEventListener("click",()=>togglePause());
+  const card=$("question-body");
+  // A tap or intentional swipe pauses the clock, useful when reading a long answer.
+  let swipe=null,suppressClickUntil=0;
+  card.addEventListener("pointerdown",ev=>{if(clock)swipe={x:ev.clientX,y:ev.clientY,id:ev.pointerId};});
+  card.addEventListener("pointerup",ev=>{
+    if(!swipe||ev.pointerId!==swipe.id)return;
+    const distance=Math.hypot(ev.clientX-swipe.x,ev.clientY-swipe.y);swipe=null;
+    if(clock&&distance>20){suppressClickUntil=performance.now()+400;if(!clock.paused)togglePause();}
+  });
+  card.addEventListener("pointercancel",()=>{swipe=null;});
+  let touchOrigin=null;
+  card.addEventListener("touchstart",ev=>{const t=ev.touches[0];touchOrigin=clock&&t?{x:t.clientX,y:t.clientY}:null;},{passive:true});
+  card.addEventListener("touchmove",ev=>{
+    const t=ev.touches[0];
+    if(!touchOrigin||!t||!clock)return;
+    if(Math.hypot(t.clientX-touchOrigin.x,t.clientY-touchOrigin.y)>20){
+      touchOrigin=null;suppressClickUntil=performance.now()+400;if(!clock.paused)togglePause();
+    }
+  },{passive:true});
+  card.addEventListener("touchend",()=>{touchOrigin=null;},{passive:true});
+  card.addEventListener("touchcancel",()=>{touchOrigin=null;},{passive:true});
+  card.addEventListener("click",()=>{if(clock&&performance.now()>suppressClickUntil)togglePause();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&clock&&!clock.paused)togglePause(true);if(document.hidden)clearRatingConfetti();});
+  $("menu-btn").addEventListener("click",()=>{syncSoundControls();$("settings").showModal();});
+  $("reset").addEventListener("click",resetProgress);
+  document.addEventListener("keydown",event=>{
+    if(screen!=="quiz"||!session||document.querySelector("dialog[open]")||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
+    if(event.code==="Space"&&session.phase==="question"&&!["BUTTON","INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){event.preventDefault();reveal();}
+    else if(event.key==="1"&&session.phase==="answer")grade("wrong");
+    else if(event.key==="2"&&session.phase==="answer")grade("correct");
+    else if(event.key==="3"&&["question","answer"].includes(session.phase))grade("skip");
+    else if(event.key==="Escape"&&session.phase!=="rated")requestExit();
+  });
+  syncSoundControls();
+  goHome(); // Launch never starts a quiz, including after imports and reloads.
 })();
   </script>
 </body>
