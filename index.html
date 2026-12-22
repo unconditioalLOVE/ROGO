@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f7f7">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ROGO">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=07">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=07">
+  <link rel="manifest" href="./manifest.webmanifest?v=07">
   <title>ROGO | 世界史一問一答</title>
   <style>
 :root {
@@ -227,6 +233,60 @@ html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
   input:not([type="checkbox"]):not([type="range"]), textarea, select,
   .form-row select { font-size:16px !important; }
 }
+
+/* v07: lock accidental long-press selection outside editable fields. */
+html,body,.app,dialog,.question-body,.answer-media {
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+input,textarea,[contenteditable="true"] {
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
+img{-webkit-user-drag:none}
+.question-body { flex-direction:column;align-items:stretch;justify-content:center;min-width:0; }
+.question-body .question { min-width:0; }
+.answer-media {
+  width:100%;min-width:0;max-width:100%;margin:0 0 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.answer-media img {
+  display:block;width:auto;height:auto;max-width:100%;max-height:min(40vh,360px);
+  object-fit:contain;object-position:center;
+}
+@supports (height:100dvh) { .answer-media img { max-height:min(40dvh,360px); } }
+.answer-media figcaption { margin:0; }
+.edit-dialog { width:min(550px,calc(100% - 28px)); max-height:calc(100vh - 26px); }
+@supports (height:100dvh) { .edit-dialog { max-height:calc(100dvh - 26px); } }
+.edit-inner { padding:18px;max-height:calc(100vh - 30px);overflow-y:auto;overflow-x:hidden; }
+@supports (height:100dvh) { .edit-inner { max-height:calc(100dvh - 30px); } }
+.edit-intro { margin:8px 0 12px; }
+.edit-preview { border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px; }
+.edit-preview-text { font-size:16px;line-height:1.85;overflow-wrap:anywhere;word-break:normal; }
+.edit-fields { display:flex;flex-direction:column;gap:12px;margin:18px 0 20px; }
+.edit-field { display:flex;flex-direction:column;gap:5px;min-width:0; }
+.edit-field label { font-weight:600;color:var(--muted);font-size:12px; }
+.edit-field.is-target label { color:var(--accent); }
+.edit-field textarea,.edit-field input {
+  width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;
+  background:#fff;font:inherit;font-size:16px;color:var(--ink);padding:10px;line-height:1.5;
+}
+.edit-field.is-target input { background:var(--pink-soft);border-color:var(--accent); }
+.edit-field textarea { resize:vertical;min-height:46px; }
+.edit-field input:focus,.edit-field textarea:focus { outline:2px solid var(--accent);outline-offset:1px; }
+.edit-image-section { border-top:1px solid var(--line);padding-top:15px; }
+.edit-image-section h3 { color:var(--ink);font-size:14px;margin:0; }
+.edit-image-section p { margin:7px 0 10px; }
+.edit-image-actions { display:flex;align-items:center;gap:8px;position:relative;flex-wrap:wrap; }
+.file-picker { display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface);font-size:14px;font-weight:600;cursor:pointer; }
+.file-input { position:absolute;opacity:0;width:1px;height:1px;overflow:hidden; }
+.edit-image-actions:focus-within .file-picker { outline:2px solid var(--accent); }
+.edit-image-actions button { min-height:42px; }
+.edit-media { margin:12px 0; }
+.edit-image-status { min-height:16px;overflow-wrap:anywhere; }
+.edit-footer { position:sticky;bottom:-18px;margin:0 -18px -18px;padding:10px 18px max(18px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:2; }
+.edit-footer .edit-status { margin:0 0 7px; }
+.edit-footer .edit-status:empty { display:none; }
+@media(orientation:landscape) and (max-height:520px){.answer-media img{max-height:31vh;max-height:31dvh}.edit-footer{position:static;margin:0;padding:10px 0 0}}
 </style>
 </head>
 <body>
@@ -255,6 +315,7 @@ html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
         <div class="form-row"><label for="q-eval-sec">評価時間</label><select id="q-eval-sec"></select></div>
         <button id="quiz-start" class="primary wide" type="button">クイズ開始</button>
         <p id="quiz-available" role="status" class="available"></p>
+        <p id="content-note" role="status" class="muted" hidden></p>
       </div>
       <section class="panel data-panel" aria-labelledby="data-heading">
         <div><h2 id="data-heading">問題データ</h2><p id="total-count" class="muted"></p></div>
@@ -274,7 +335,10 @@ html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
       <section id="quiz" class="quiz" aria-labelledby="question-label">
         <div class="question-head"><h1 id="question-label">空欄に入る語句は？</h1><span class="question-num" id="question-num"></span></div>
         <div class="timer-row" id="timer-row" hidden><div class="timer-meta"><span id="timer-label"></span><button class="mini" id="pause-quiz" type="button" data-no-sound>一時停止</button></div><progress id="timer-progress" max="100" value="100" aria-label="残り時間"></progress></div>
-        <div class="question-body" id="question-body"><p id="question" class="question" aria-live="polite"></p></div>
+        <div class="question-body" id="question-body">
+          <p id="question" class="question" aria-live="polite"></p>
+          <figure id="answer-media" class="answer-media" hidden><img id="answer-image" alt="解答の補足画像" draggable="false"><figcaption id="answer-image-error" class="muted" hidden>画像を表示できませんでした。</figcaption></figure>
+        </div>
         <div class="actions question-actions" id="question-actions">
           <button class="secondary" id="skip" data-no-sound type="button">スキップ</button>
           <button class="primary" id="reveal" data-no-sound type="button">答えを見る</button>
@@ -314,14 +378,14 @@ html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
           <option value="missed">分からなかった</option><option value="pending">保留中</option>
           <option value="deleted">削除済み</option>
         </select></div>
-        <p class="muted manage-help">削除は空欄1か所（1問）単位です。削除した問題は「削除済み」から復元できます。</p>
+        <p class="muted manage-help">編集・削除・画像の添付は空欄1か所（1問）単位です。削除済みの問題は復元できます。</p>
       </div>
       <p class="muted manage-message" id="manage-message" role="status"></p>
       <div id="manage-items" class="manage-items"></div>
       <button id="manage-more" class="secondary wide manage-more" type="button" hidden>さらに表示</button>
     </section>
 
-    <footer class="footer"><span>ROGO v06</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
+    <footer class="footer"><span>ROGO v07</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
   </main>
 
   <dialog id="settings">
@@ -338,6 +402,28 @@ html, body, .app, dialog, .dialog-inner, .question-body.timer-active {
       </div>
       <div class="setting-group"><h3>学習履歴</h3><p class="muted">学習履歴はこのブラウザに保存されます。</p><button class="danger" id="reset" type="button">学習履歴をリセット</button></div>
     </form>
+  </dialog>
+  <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="edit-title">
+    <div class="dialog-inner edit-inner">
+      <div class="dialog-head"><h2 id="edit-title">問題を編集</h2><button type="button" class="text-button" id="edit-close">閉じる</button></div>
+      <p class="muted edit-intro">この1問にだけ変更が反映されます。別の空欄から出題される問題は変わりません。</p>
+      <div class="edit-preview" aria-label="解答のプレビュー"><div id="edit-preview" class="edit-preview-text"></div></div>
+      <div class="edit-fields" id="edit-fields"></div>
+      <div class="edit-image-section">
+        <h3>解答に添付する画像</h3>
+        <p class="muted">クイズ中、答えを表示したときに画像が表示されます。</p>
+        <figure id="edit-media" class="answer-media edit-media" hidden><img id="edit-image" alt="添付画像のプレビュー" draggable="false"></figure>
+        <div class="edit-image-actions">
+          <label class="file-picker" for="edit-file">画像を選ぶ</label><input id="edit-file" class="file-input" type="file" accept="image/*">
+          <button type="button" id="edit-image-remove" class="secondary manage-delete" hidden>画像を削除</button>
+        </div>
+        <p id="edit-image-status" role="status" class="muted edit-image-status"></p>
+      </div>
+      <div class="edit-footer">
+        <p id="edit-status" class="muted edit-status" role="status"></p>
+        <button type="button" id="edit-save" class="primary wide">保存</button>
+      </div>
+    </div>
   </dialog>
   <!-- 問題データ -->
   <script>
@@ -523,6 +609,120 @@ window.QUESTION_DATA = [
       ids.add(id); questions.push({id,source,target:segment});
     }
   }
+  // IndexedDB keeps per-question text overrides and image blobs together on this device.
+  // Neither imported source data nor established question IDs / learning records are overwritten.
+  const CONTENT_DB="rogo-question-content-v1", EDIT_STORE="edits", IMAGE_STORE="images";
+  const questionEdits=new Map(), answerImageIds=new Set();
+  let contentDb=null, contentLoading=false, contentError="";
+  try{contentLoading=!!window.indexedDB;}catch{}
+  if(!contentLoading)contentError="このブラウザでは問題編集・画像の保存を利用できません。";
+  const originalTexts=item=>item.source.segments.map(s=>typeof s==="string"?s:s.text);
+  const signatureFor=item=>JSON.stringify(item.source.segments.map(s=>typeof s==="string"?null:[s.id,s.kind]));
+  const targetIndex=item=>item.source.segments.indexOf(item.target);
+  function validEdit(item,data){
+    return !!data&&data.signature===signatureFor(item)&&Array.isArray(data.texts)&&data.texts.length===item.source.segments.length&&data.texts.every((text,i)=>typeof text==="string"&&(typeof item.source.segments[i]==="string"||!!text.trim()));
+  }
+  function textsFor(item){return questionEdits.get(item.id)?.texts||originalTexts(item);}
+  function answerText(item){return textsFor(item)[targetIndex(item)];}
+  function requestResult(req){
+    return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("データの読み込みに失敗しました。"));});
+  }
+  function transactionDone(tx){
+    return new Promise((resolve,reject)=>{
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(tx.error||new Error("保存が中断されました。"));
+      tx.onerror=()=>reject(tx.error||new Error("データの保存に失敗しました。"));
+    });
+  }
+  async function openContentDatabase(){
+    return new Promise((resolve,reject)=>{
+      let alreadyFailed=false;
+      let request;
+      try{request=window.indexedDB.open(CONTENT_DB,1);}catch(error){reject(error);return;}
+      request.onupgradeneeded=()=>{
+        const db=request.result;
+        if(!db.objectStoreNames.contains(EDIT_STORE))db.createObjectStore(EDIT_STORE);
+        if(!db.objectStoreNames.contains(IMAGE_STORE))db.createObjectStore(IMAGE_STORE);
+      };
+      request.onsuccess=()=>{
+        if(alreadyFailed){request.result.close();return;}
+        resolve(request.result);
+      };
+      request.onerror=()=>{alreadyFailed=true;reject(request.error||new Error("データベースを開けませんでした。"));};
+      request.onblocked=()=>{alreadyFailed=true;reject(new Error("別のタブで開いているため編集データを読み込めません。"));};
+    });
+  }
+  async function initializeContent(){
+    try{
+      contentDb=await openContentDatabase();
+      contentDb.onversionchange=()=>{
+        contentDb?.close();contentDb=null;
+        contentError="編集データにアクセスできません。ページを再読み込みしてください。";
+        if(screen==="home")syncSetup();
+      };
+      const db=contentDb;
+      const tx=db.transaction([EDIT_STORE,IMAGE_STORE],"readonly"),done=transactionDone(tx);
+      const [rows,keys]=await Promise.all([requestResult(tx.objectStore(EDIT_STORE).getAll()),requestResult(tx.objectStore(IMAGE_STORE).getAllKeys()),done]);
+      const lookup=new Map(questions.map(item=>[item.id,item]));
+      for(const row of rows){
+        const item=lookup.get(row?.id);
+        if(item&&validEdit(item,row))questionEdits.set(item.id,row);
+      }
+      for(const id of keys)if(ids.has(id))answerImageIds.add(id);
+      contentError="";
+    }catch(error){
+      contentDb?.close();contentDb=null;
+      contentError="編集データ・画像を読み込めませんでした。ページの再読み込みを試してください。";
+      console.warn("ROGO content:",error);
+    }finally{
+      contentLoading=false;
+      if(screen==="home")syncSetup();
+      else if(screen==="manage")renderManage();
+      else if(screen==="review")renderReview();
+    }
+  }
+  async function getAnswerBlob(id){
+    if(!contentDb)return null;
+    const tx=contentDb.transaction(IMAGE_STORE,"readonly");
+    return requestResult(tx.objectStore(IMAGE_STORE).get(id));
+  }
+  let answerImageUrl=null,answerImageToken=0,answerBlobTask=null;
+  function prepareAnswerBlob(item,owner){
+    // Prefetch the blob while the question is on screen, without rendering the answer.
+    answerBlobTask=answerImageIds.has(item.id)?{item,owner,promise:getAnswerBlob(item.id).catch(()=>null)}:null;
+  }
+  function clearAnswerImage(){
+    answerImageToken++;
+    const img=$("answer-image");
+    img.onload=null;img.onerror=null;img.hidden=true;
+    if(img.removeAttribute)img.removeAttribute("src");
+    if(answerImageUrl){URL.revokeObjectURL(answerImageUrl);answerImageUrl=null;}
+    $("answer-image-error").hidden=true;$("answer-media").hidden=true;
+  }
+  async function showAnswerImage(item,owner){
+    if(!answerImageIds.has(item.id))return;
+    const token=++answerImageToken;
+    const valid=()=>token===answerImageToken&&screen==="quiz"&&session===owner&&owner.phase==="answer"&&owner.queue[owner.index]===item;
+    const fail=()=>{
+      if(!valid())return;
+      $("answer-image").hidden=true;$("answer-image-error").textContent="画像を表示できませんでした。";$("answer-image-error").hidden=false;$("answer-media").hidden=false;
+    };
+    $("answer-image-error").textContent="画像を読み込み中…";$("answer-image-error").hidden=false;$("answer-media").hidden=false;
+    try{
+      const blob=await (answerBlobTask?.item===item&&answerBlobTask.owner===owner?answerBlobTask.promise:getAnswerBlob(item.id));
+      if(!valid())return;
+      if(!blob){fail();return;}
+      const img=$("answer-image");
+      answerImageUrl=URL.createObjectURL(blob);
+      img.onload=()=>{
+        if(valid()){img.hidden=false;$("answer-image-error").hidden=true;$("answer-media").hidden=false;}
+      };
+      img.onerror=fail;
+      img.src=answerImageUrl;
+      if(img.complete&&img.naturalWidth>0&&valid()){img.hidden=false;$("answer-image-error").hidden=true;$("answer-media").hidden=false;}
+    }catch{fail();}
+  }
+
   function readObject(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || "null");
@@ -580,6 +780,7 @@ window.QUESTION_DATA = [
     return copy;
   }
   function screenTo(next) {
+    if(next!=="quiz"){clearAnswerImage();answerBlobTask=null;}
     screen = next;
     $("home-screen").hidden = next!=="home";
     $("session-screen").hidden = next!=="quiz";
@@ -607,7 +808,11 @@ window.QUESTION_DATA = [
     $("missed-count").textContent=pool("missed").length;
     $("pending-count").textContent=pool("pending").length;
     $("total-count").textContent=total+"問収録";
-    $("quiz-start").disabled=available===0;
+    $("quiz-start").disabled=contentLoading||available===0;
+    $("manage-launcher").disabled=contentLoading;
+    $("missed-list").disabled=contentLoading; $("pending-list").disabled=contentLoading;
+    $("content-note").hidden=!contentError;
+    $("content-note").textContent=contentError;
     $("quiz-available").textContent=available?("出題可能 "+available+" 問"+(chosen!==available?" ・ 今回 "+chosen+" 問":"")):(prefs.mode==="all"&&total?"周回完了。次の周回へ進めます。":"対象の問題がありません。");
   }
   function stopClock() {
@@ -628,7 +833,7 @@ window.QUESTION_DATA = [
     prefs.mode="all"; writeObject(QUIZ_PREFS_KEY,prefs); syncSetup();
   }
   function startQuiz(fromList=false) {
-    if(session&&screen==="quiz") return;
+    if(contentLoading||session&&screen==="quiz") return;
     if(!fromList) readPrefs();
     const mode=fromList?listMode:prefs.mode;
     let queue=shuffle(pool(mode));
@@ -645,15 +850,17 @@ window.QUESTION_DATA = [
     $("progress").max=Math.max(1,session.queue.length); $("progress").value=session.index+(session.phase==="rated"?1:0);
     $("correct-count").textContent=session.stats.correct; $("wrong-count").textContent=session.stats.wrong; $("skip-count").textContent=session.stats.skip;
   }
-  function questionFragment(item,visible=false,full=false) {
+  function questionFragment(item,visible=false,overrideTexts=null) {
     const fragment=document.createDocumentFragment();
-    for(const segment of item.source.segments) {
-      if(typeof segment==="string") { fragment.append(document.createTextNode(segment)); continue; }
+    const texts=overrideTexts||textsFor(item);
+    for(const [i,segment] of item.source.segments.entries()) {
+      const text=texts[i];
+      if(typeof segment==="string") { fragment.append(document.createTextNode(text)); continue; }
       const span=document.createElement("span");
       if(segment===item.target) {
         if(!visible) {span.className="blank"; span.setAttribute("role","img");span.setAttribute("aria-label","空欄");}
-        else {span.className="revealed";span.textContent=segment.text;}
-      } else {if(segment.kind==="pink")span.className="hint";span.textContent=segment.text;}
+        else {span.className="revealed";span.textContent=text;}
+      } else {if(segment.kind==="pink")span.className="hint";span.textContent=text;}
       fragment.append(span);
     }
     return fragment;
@@ -667,12 +874,13 @@ window.QUESTION_DATA = [
   }
   function renderQuestion() {
     if(!session||screen!=="quiz")return;
-    stopClock(); clearCardEffect(); enableQuizButtons(true); updateCounters();
+    stopClock(); clearAnswerImage(); clearCardEffect(); enableQuizButtons(true); updateCounters();
     const item=session.queue[session.index]; if(!item) { showComplete(); return; }
     const revealed=session.phase==="answer";
     $("question-label").textContent=revealed?"解答":"空欄に入る語句は？";
     $("question-num").textContent="";
     $("question").replaceChildren(questionFragment(item,revealed));
+    if(revealed)showAnswerImage(item,session);else prepareAnswerBlob(item,session);
     $("question-actions").hidden=revealed; $("answer-actions").hidden=!revealed;
     const seconds=revealed?session.answerTime:session.questionTime;
     beginClock(seconds);
@@ -792,7 +1000,7 @@ window.QUESTION_DATA = [
     if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent="該当する問題はありません。";fragment.append(p);}
     for(const item of rows){
       const detail=document.createElement("details");detail.className="review-item";
-      const summary=document.createElement("summary");summary.textContent=item.target.text;detail.append(summary);
+      const summary=document.createElement("summary");summary.textContent=answerText(item);detail.append(summary);
       const body=document.createElement("p");body.append(questionFragment(item,true));detail.append(body);
       const actions=document.createElement("div");actions.className="actions";
       if(missed){
@@ -828,14 +1036,14 @@ window.QUESTION_DATA = [
       if(filter==="missed"&&!isMissed(item))return false;
       if(filter==="pending"&&!isPending(item))return false;
       if(!tokens.length)return true;
-      const sentence=item.source.segments.map(segment=>typeof segment==="string"?segment:segment.text).join("");
-      const text=normalizeSearch(item.target.text+" "+sentence);
+      const sentence=textsFor(item).join("");
+      const text=normalizeSearch(answerText(item)+" "+sentence);
       return tokens.every(token=>text.includes(token));
     });
   }
   function updateDeleted(item,remove){
     if(screen!=="manage"||deleted.has(item.id)===remove)return;
-    if(remove&&!window.confirm("「"+item.target.text+"」の問題を削除しますか？\nこの問題だけが出題対象から外れ、後から復元できます。"))return;
+    if(remove&&!window.confirm("「"+answerText(item)+"」の問題を削除しますか？\nこの問題だけが出題対象から外れ、後から復元できます。"))return;
     const next=new Set(deleted);
     if(remove)next.add(item.id);else next.delete(item.id);
     if(!writeObject(DELETED_KEY,[...next])){
@@ -853,7 +1061,7 @@ window.QUESTION_DATA = [
       const removed=deleted.has(item.id);
       const article=document.createElement("article");article.className="panel manage-item";
       const heading=document.createElement("div");heading.className="manage-item-head";
-      const title=document.createElement("h2");title.textContent=item.target.text;heading.append(title);
+      const title=document.createElement("h2");title.textContent=answerText(item);heading.append(title);
       const state=document.createElement("span");state.className="manage-item-state";
       const labels=[];
       if(removed)labels.push("削除済み");
@@ -862,14 +1070,18 @@ window.QUESTION_DATA = [
         if(isPending(item))labels.push("保留中");
         if(!labels.length)labels.push(seen.has(item.id)?"出題済み":"未出題");
       }
+      if(answerImageIds.has(item.id))labels.push("画像あり");
       state.textContent=labels.join(" / ");heading.append(state);article.append(heading);
       const sentence=document.createElement("p");sentence.className="manage-sentence";
       sentence.append(questionFragment(item,true));article.append(sentence);
       const actions=document.createElement("div");actions.className="manage-item-actions";
+      const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編集";
+      edit.setAttribute("aria-label",answerText(item)+"の問題を編集");
+      edit.addEventListener("click",()=>openEditor(item));actions.append(edit);
       const button=document.createElement("button");button.type="button";
       button.className=removed?"secondary":"secondary manage-delete";
       button.textContent=removed?"復元":"削除";
-      button.setAttribute("aria-label",item.target.text+"の問題を"+(removed?"復元":"削除"));
+      button.setAttribute("aria-label",answerText(item)+"の問題を"+(removed?"復元":"削除"));
       button.addEventListener("click",()=>updateDeleted(item,!removed));
       actions.append(button);article.append(actions);fragment.append(article);
     }
@@ -878,6 +1090,174 @@ window.QUESTION_DATA = [
     $("manage-more").hidden=rows.length<=manageLimit;
     $("manage-more").textContent="さらに表示（残り"+Math.max(0,rows.length-manageLimit)+"問）";
   }
+  let editing=null, editorPreviewUrl=null;
+  function clearEditorImage(){
+    const img=$("edit-image");img.hidden=true;img.onload=null;img.onerror=null;
+    if(img.removeAttribute)img.removeAttribute("src");
+    if(editorPreviewUrl){URL.revokeObjectURL(editorPreviewUrl);editorPreviewUrl=null;}
+    $("edit-media").hidden=true;
+  }
+  function displayEditorImage(blob,owner,epoch){
+    clearEditorImage();
+    if(!blob)return;
+    try{
+      const img=$("edit-image");
+      editorPreviewUrl=URL.createObjectURL(blob);
+      const valid=()=>editing===owner&&owner.imageEpoch===epoch;
+      img.onload=()=>{if(valid()){img.hidden=false;$("edit-media").hidden=false;}};
+      img.onerror=()=>{if(valid()){$("edit-media").hidden=true;$("edit-image-status").textContent="この画像はプレビューできません。対応する画像形式を選んでください。";}};
+      img.src=editorPreviewUrl;
+      if(img.complete&&img.naturalWidth>0&&valid()){img.hidden=false;$("edit-media").hidden=false;}
+    }catch{if(editing===owner)$("edit-image-status").textContent="画像をプレビューできません。";}
+  }
+  function editorTexts(owner){return owner.fields.map(input=>input.value);}
+  function refreshEditPreview(owner){
+    if(editing!==owner)return;
+    $("edit-preview").replaceChildren(questionFragment(owner.item,true,editorTexts(owner)));
+  }
+  function markEditorBusy(owner,busy){
+    owner.saving=busy;
+    $("edit-save").disabled=busy||owner.validating||!contentDb;
+    $("edit-close").disabled=busy;
+    $("edit-file").disabled=busy||!contentDb;
+    $("edit-image-remove").disabled=busy||!contentDb;
+    for(const field of owner.fields)field.disabled=busy;
+  }
+  function openEditor(item){
+    if(screen!=="manage"||editing)return;
+    const owner={item,fields:[],startingTexts:[...textsFor(item)],imageAction:"keep",file:null,imageEpoch:0,saving:false,validating:false};
+    editing=owner;
+    $("edit-title").textContent="問題を編集";
+    $("edit-status").textContent=contentDb?"":(contentError||"このブラウザでは編集内容を保存できません。");
+    $("edit-image-status").textContent="";
+    $("edit-file").value="";
+    clearEditorImage();
+    const fragment=document.createDocumentFragment();
+    for(const [index,segment] of item.source.segments.entries()){
+      const isText=typeof segment==="string",isTarget=segment===item.target;
+      const field=document.createElement("div");field.className="edit-field"+(isTarget?" is-target":"");
+      const input=document.createElement(isText?"textarea":"input");input.id="edit-segment-"+index;
+      if(isText)input.rows=2;else{input.type="text";input.required=true;}
+      input.value=owner.startingTexts[index];
+      const label=document.createElement("label");label.htmlFor=input.id;
+      label.textContent=isText?"問題文":isTarget?"解答（この問題の空欄）":"文章中の語句";
+      field.append(label,input);fragment.append(field);owner.fields.push(input);
+      input.addEventListener("input",()=>refreshEditPreview(owner));
+    }
+    $("edit-fields").replaceChildren(fragment);
+    refreshEditPreview(owner);
+    $("edit-image-remove").hidden=!answerImageIds.has(item.id);
+    markEditorBusy(owner,false);
+    $("edit-dialog").showModal();
+    if(answerImageIds.has(item.id)){
+      $("edit-image-status").textContent="保存済みの画像を読み込んでいます…";
+      const epoch=owner.imageEpoch;
+      getAnswerBlob(item.id).then(blob=>{
+        if(editing!==owner||owner.imageEpoch!==epoch)return;
+        $("edit-image-status").textContent=blob?"保存済みの画像":"画像を読み込めませんでした。";
+        if(blob)displayEditorImage(blob,owner,epoch);
+      }).catch(()=>{if(editing===owner&&owner.imageEpoch===epoch)$("edit-image-status").textContent="画像を読み込めませんでした。";});
+    }
+  }
+  function editorDirty(owner){
+    return owner.imageAction!=="keep"||editorTexts(owner).some((value,i)=>value!==owner.startingTexts[i]);
+  }
+  function closeEditor(force=false){
+    const owner=editing;if(!owner||owner.saving&&!force)return;
+    if(!force&&editorDirty(owner)&&!window.confirm("変更を保存せずに閉じますか？"))return;
+    editing=null;clearEditorImage();
+    $("edit-file").value="";$("edit-dialog").close();
+  }
+  async function canDisplayImage(file){
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();
+      await new Promise((resolve,reject)=>{
+        img.onload=resolve;img.onerror=()=>reject(new Error("この形式の画像は表示できません。"));
+        img.src=url;
+      });
+      if(!img.naturalWidth||!img.naturalHeight)throw new Error("画像の大きさを読み取れません。");
+    }finally{URL.revokeObjectURL(url);}
+  }
+  $("edit-file").addEventListener("change",async()=>{
+    const owner=editing,file=$("edit-file").files?.[0];
+    if(!owner||owner.saving||!file)return;
+    if(file.type&&!file.type.startsWith("image/")){
+      $("edit-image-status").textContent="画像ファイルを選択してください。";$("edit-file").value="";return;
+    }
+    const epoch=++owner.imageEpoch;
+    owner.validating=true;markEditorBusy(owner,false);
+    $("edit-image-status").textContent="画像を確認しています…";
+    try{
+      await canDisplayImage(file);
+      if(editing!==owner||owner.imageEpoch!==epoch)return;
+      owner.imageAction="replace";owner.file=file;
+      displayEditorImage(file,owner,epoch);
+      $("edit-image-status").textContent=file.name+" ・ 保存すると添付されます。";
+      $("edit-image-remove").hidden=false;
+    }catch(error){
+      if(editing===owner&&owner.imageEpoch===epoch){
+        $("edit-image-status").textContent=error.message||"画像を読み取れませんでした。";
+        // Retain the previous attachment and allow another selection.
+        $("edit-file").value="";
+        if(owner.imageAction==="keep"&&answerImageIds.has(owner.item.id)&&!editorPreviewUrl){
+          getAnswerBlob(owner.item.id).then(blob=>{if(editing===owner&&owner.imageEpoch===epoch&&blob)displayEditorImage(blob,owner,epoch);}).catch(()=>{});
+        }
+      }
+    }finally{
+      if(editing===owner&&owner.imageEpoch===epoch){owner.validating=false;markEditorBusy(owner,false);}
+    }
+  });
+  $("edit-image-remove").addEventListener("click",()=>{
+    const owner=editing;if(!owner||owner.saving)return;
+    owner.imageEpoch++;owner.validating=false;
+    owner.imageAction=answerImageIds.has(owner.item.id)?"remove":"keep";owner.file=null;
+    clearEditorImage();$("edit-file").value="";
+    $("edit-image-remove").hidden=true;
+    $("edit-image-status").textContent=owner.imageAction==="remove"?"保存すると画像が削除されます。":"画像は添付されていません。";
+    markEditorBusy(owner,false);
+  });
+  async function saveEditor(){
+    const owner=editing;if(!owner||owner.saving||owner.validating||!contentDb)return;
+    const item=owner.item,texts=editorTexts(owner);
+    const row={id:item.id,signature:signatureFor(item),texts};
+    if(!validEdit(item,row)){
+      $("edit-status").textContent="解答と文章中の語句を空欄にせず入力してください。";return;
+    }
+    const original=originalTexts(item),hasEdit=texts.some((value,index)=>value!==original[index]);
+    markEditorBusy(owner,true);$("edit-status").textContent="保存しています…";
+    try{
+      // Text and image changes commit atomically or both remain untouched.
+      const tx=contentDb.transaction([EDIT_STORE,IMAGE_STORE],"readwrite"),done=transactionDone(tx);
+      try{
+        const edits=tx.objectStore(EDIT_STORE),images=tx.objectStore(IMAGE_STORE);
+        if(hasEdit)edits.put(row,item.id);else edits.delete(item.id);
+        if(owner.imageAction==="replace")images.put(owner.file,item.id);
+        else if(owner.imageAction==="remove")images.delete(item.id);
+      }catch(error){
+        try{tx.abort();}catch{}
+        await done.catch(()=>{});
+        throw error;
+      }
+      await done;
+      if(hasEdit)questionEdits.set(item.id,row);else questionEdits.delete(item.id);
+      if(owner.imageAction==="replace")answerImageIds.add(item.id);else if(owner.imageAction==="remove")answerImageIds.delete(item.id);
+      if(editing!==owner)return;
+      closeEditor(true);
+      $("manage-message").textContent="問題を保存しました。";
+      renderManage();
+    }catch(error){
+      if(editing===owner){
+        markEditorBusy(owner,false);
+        $("edit-status").textContent="保存できませんでした。端末の空き容量やブラウザの保存設定を確認してください。";
+      }
+      console.warn("ROGO edit:",error);
+    }
+  }
+  $("edit-close").addEventListener("click",()=>closeEditor());
+  $("edit-save").addEventListener("click",saveEditor);
+  $("edit-dialog").addEventListener("cancel",event=>{event.preventDefault();closeEditor();});
+
   $("manage-launcher").addEventListener("click",showManage);
   $("manage-back").addEventListener("click",goHome);
   $("manage-search").addEventListener("input",()=>{manageLimit=MANAGE_PAGE_SIZE;$("manage-message").textContent="";renderManage();});
@@ -1073,8 +1453,12 @@ function ratingConfetti(kind){
     else if(event.key==="3"&&["question","answer"].includes(session.phase))grade("skip");
     else if(event.key==="Escape"&&session.phase!=="rated")requestExit();
   });
+  document.addEventListener("contextmenu",event=>{
+    if(event.target instanceof Element&&!event.target.closest("input,textarea,[contenteditable=true]")&&window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)event.preventDefault();
+  });
   syncSoundControls();
   goHome(); // Launch never starts a quiz, including after imports and reloads.
+  if(contentLoading)initializeContent();
 })();
   </script>
 </body>
