@@ -5,9 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7f7">
   <title>ROGO | 世界史一問一答</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="questions.js"></script>
-  <script defer src="app.js"></script>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #f8f7f7;
+  --surface: #fff;
+  --ink: #1c1c1f;
+  --muted: #777379;
+  --line: #e7e3e6;
+  --pink: #bd476d;
+  --pink-soft: #fae9ef;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+button { font: inherit; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+button:disabled { opacity: .35; cursor: default; }
+[hidden] { display: none !important; }
+.app { width: min(100%, 760px); min-height: 100dvh; display: flex; flex-direction: column; margin: auto; padding: max(25px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); }
+.header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 17px; font-weight: 750; letter-spacing: .025em; }
+.brand span { color: var(--pink); }
+.text-button { background: none; border: 0; color: var(--muted); padding: 10px 0 10px 16px; font-size: 13px; }
+.overview { padding: 28px 0 25px; }
+.overview-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+.numbers { font-variant-numeric: tabular-nums; }
+progress { display: block; appearance: none; width: 100%; height: 4px; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); margin: 13px 0 15px; }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--ink); transition: width .2s; }
+progress::-moz-progress-bar { background: var(--ink); }
+.stats { display: flex; gap: 20px; font-size: 12px; color: var(--muted); }
+.stats strong { margin-left: 3px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.quiz { border: 1px solid var(--line); background: var(--surface); padding: clamp(20px, 5vw, 40px); border-radius: 10px; min-height: 355px; display: flex; flex-direction: column; }
+.question-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+h1 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0; }
+.question-num { font-size: 12px; color: var(--muted); }
+.question { font-size: clamp(19px, 4.6vw, 25px); line-height: 2.05; font-weight: 650; margin: 28px 0 35px; overflow-wrap: anywhere; line-break: strict; }
+.blank { display: inline-block; width: 104px; min-width: 104px; height: 29px; border: 2px solid var(--ink); border-radius: 0; background: var(--ink); vertical-align: -.18em; margin: 0 .17em; }
+.hint { color: var(--pink); }
+.revealed { background: var(--pink-soft); color: var(--pink); padding: .08em .19em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.actions { display: grid; gap: 10px; margin-top: auto; grid-template-columns: 1fr; }
+.result-actions { grid-template-columns: 1fr 1fr; }
+.primary, .secondary { min-height: 54px; border: 1px solid var(--ink); padding: 12px 16px; border-radius: 5px; font-weight: 650; font-size: 14px; }
+.primary { background: var(--ink); color: white; }
+.secondary { background: white; border-color: var(--line); }
+@media (hover:hover) { .primary:hover { background: #39393e; } .secondary:hover, .setting-option:hover { background: var(--paper); } }
+.footer { margin-top: auto; padding: 30px 0 0; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
+.complete { gap: 13px; min-height: 300px; }
+.complete h1 { color: var(--ink); font-size: 25px; }
+.complete p { line-height: 1.8; color: var(--muted); margin-bottom: auto; }
+dialog { width: min(380px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 10px; padding: 0; color: var(--ink); }
+dialog::backdrop { background: #0006; }
+.dialog-inner { padding: 25px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; }
+h2 { margin: 0; font-size: 20px; }
+h3 { font-size: 12px; color: var(--muted); font-weight: 600; }
+.setting-group { margin-top: 25px; }
+.setting-option { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px; border: 1px solid var(--line); background: var(--surface); width: 100%; margin-top: 8px; border-radius: 5px; font-size: 14px; }
+.setting-option[aria-pressed="true"] { border-color: var(--ink); background: var(--paper); }
+.muted { font-size: 12px; color: var(--muted); line-height: 1.8; }
+.danger { color: #a83e50; border: 0; background: none; margin-top: 18px; padding: 8px 0; font-size: 13px; }
+@media (max-width: 480px) { .app { padding-inline: 16px; } .quiz { min-height: 370px; } .keyboard-help { display: none; } .question { margin-top: 26px; } .result-actions { gap: 8px; } .result-actions button { padding-inline: 5px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -63,5 +126,258 @@
       <button class="danger" id="reset" type="button">学習履歴をリセット</button>
     </form>
   </dialog>
+  <!-- 問題データ -->
+  <script>
+// 問題データ。文字列は出題しない文章、Obj は独立した出題対象。
+// kind: "blank" = 元の空欄、"pink" = ピンクの用語、"custom" = 任意指定。
+// id は同じ文章内で重複させない。文章・対象の ID は学習記録に使うため変更しない。
+window.QUESTION_DATA = [
+  {
+    id: "rome-001",
+    segments: [
+      "ネロの家庭教師を務めた",
+      { id: "stoicism", text: "ストア派", kind: "pink" },
+      "の哲学者",
+      { id: "seneca", text: "セネカ", kind: "blank" },
+      "は、著作『",
+      { id: "on-mercy", text: "寛容論", kind: "pink" },
+      "』を残した。"
+    ]
+  },
+  {
+    id: "rome-002",
+    segments: [
+      "奴隷の身分から身を起こしたギリシア出身の",
+      { id: "epictetus", text: "エピクテトス", kind: "blank" },
+      "は、",
+      { id: "stoicism", text: "ストア派", kind: "pink" },
+      "の思想を説いた。"
+    ]
+  },
+  {
+    id: "rome-003",
+    segments: [
+      "五賢帝の一人である",
+      { id: "marcus", text: "マルクス＝アウレリウス＝アントニヌス", kind: "blank" },
+      "は、哲人皇帝として知られ、",
+      { id: "greek", text: "ギリシア語", kind: "blank" },
+      "で『",
+      { id: "meditations", text: "自省録", kind: "pink" },
+      "』を著した。"
+    ]
+  },
+  {
+    id: "rome-004",
+    segments: [
+      "ローマ時代の博物学者",
+      { id: "pliny", text: "プリニウス", kind: "blank" },
+      "は、多様な自然・社会の知識を集めた『",
+      { id: "natural-history", text: "博物誌", kind: "pink" },
+      "』を編纂した。"
+    ]
+  },
+  {
+    id: "rome-005",
+    segments: [
+      "2世紀ごろ、エジプトの",
+      { id: "alexandria", text: "アレクサンドリア", kind: "pink" },
+      "で活躍した",
+      { id: "ptolemy", text: "プトレマイオス", kind: "blank" },
+      "は、『",
+      { id: "almagest", text: "天文学大全", kind: "custom" },
+      "』を著し、",
+      { id: "geocentric", text: "天動説", kind: "blank" },
+      "を体系化した。"
+    ]
+  },
+  {
+    id: "rome-006",
+    segments: [
+      "ローマでは季節と暦のずれを解消するため、",
+      { id: "year", text: "前46年", kind: "custom" },
+      "に",
+      { id: "caesar", text: "カエサル", kind: "blank" },
+      "が",
+      { id: "julian-calendar", text: "ユリウス暦", kind: "blank" },
+      "への改革を行った。"
+    ]
+  },
+  {
+    id: "rome-007",
+    segments: [
+      { id: "marcus", text: "マルクス＝アウレリウス＝アントニヌス", kind: "pink" },
+      "の侍医も務めたギリシア系の医学者",
+      { id: "galen", text: "ガレノス", kind: "blank" },
+      "の学説は、後世のイスラーム医学にも影響した。"
+    ]
+  }
+];
+  </script>
+  <!-- クイズの動作 -->
+  <script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "world-history-quiz:v1";
+  const $ = id => document.getElementById(id);
+  // Every individual target (including repeated terms in different sentences) has its own ID.
+  const ids = new Set();
+  const questions = [];
+  for (const source of window.QUESTION_DATA || []) {
+    for (const segment of source.segments) {
+      if (typeof segment === "string") continue;
+      const id = source.id + "/" + segment.id;
+      if (ids.has(id)) throw new Error("出題IDが重複しています: " + id);
+      if (typeof segment.text !== "string" || !segment.text.trim()) throw new Error("語句が空です: " + id);
+      ids.add(id);
+      questions.push({ id, source, target: segment });
+    }
+  }
+
+  function loadRecords() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      return Object.fromEntries(Object.entries(parsed).filter(([id, record]) =>
+        ids.has(id) && record && ["correct", "wrong", "skip"].includes(record.last)));
+    } catch { return {}; }
+  }
+
+  let records = loadRecords();
+  let queue = [];
+  let index = 0;
+  let revealed = false;
+  let mode = "all";
+  let stats = { correct: 0, wrong: 0, skip: 0 };
+  const isWeak = q => ["wrong", "skip"].includes(records[q.id]?.last);
+  const reviewQuestions = () => questions.filter(isWeak);
+  const shuffle = arr => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  function updateCounters() {
+    $("mode-label").textContent = mode === "all" ? "すべての問題" : "苦手な問題";
+    $("counter").textContent = Math.min(index + 1, queue.length) + " / " + queue.length;
+    $("progress").max = Math.max(1, queue.length);
+    $("progress").value = index;
+    $("correct-count").textContent = stats.correct;
+    $("wrong-count").textContent = stats.wrong;
+    $("skip-count").textContent = stats.skip;
+    $("total-count").textContent = questions.length + "問収録";
+    $("all-total").textContent = questions.length + "問";
+    $("review-total").textContent = reviewQuestions().length + "問";
+    document.querySelectorAll("[data-mode]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+    });
+  }
+
+  function renderQuestion() {
+    updateCounters();
+    const item = queue[index];
+    $("quiz").hidden = !item;
+    $("complete").hidden = !!item;
+    if (!item) {
+      $("complete-title").textContent = queue.length ? "一周完了" : "出題できる問題がありません";
+      $("complete-summary").textContent = queue.length
+        ? queue.length + "問中 " + stats.correct + "問正解。"
+        : "出題範囲を変更するか、問題データを追加してください。";
+      $("review").disabled = !reviewQuestions().length;
+      return;
+    }
+    $("question-num").textContent = "";
+    const fragment = document.createDocumentFragment();
+    for (const segment of item.source.segments) {
+      if (typeof segment === "string") {
+        fragment.append(document.createTextNode(segment));
+        continue;
+      }
+      const span = document.createElement("span");
+      if (segment === item.target) {
+        if (!revealed) {
+          span.className = "blank";
+          span.setAttribute("role", "img");
+          span.setAttribute("aria-label", "空欄");
+          // No answer text, width calculation, title, or data-answer attribute in the hidden box.
+        } else {
+          span.className = "revealed";
+          span.textContent = segment.text;
+        }
+      } else {
+        if (segment.kind === "pink") span.className = "hint";
+        span.textContent = segment.text;
+      }
+      fragment.append(span);
+    }
+    $("question").replaceChildren(fragment);
+    $("question-actions").hidden = revealed;
+    $("answer-actions").hidden = !revealed;
+  }
+
+  function start(nextMode) {
+    mode = nextMode;
+    queue = shuffle(mode === "all" ? questions : reviewQuestions());
+    index = 0;
+    revealed = false;
+    stats = { correct: 0, wrong: 0, skip: 0 };
+    renderQuestion();
+  }
+
+  function reveal() {
+    if (!queue[index] || revealed) return;
+    revealed = true;
+    renderQuestion();
+  }
+
+  function grade(result) {
+    const item = queue[index];
+    if (!item) return;
+    if (result !== "skip" && !revealed) return;
+    const previous = records[item.id] || {};
+    records[item.id] = {
+      last: result,
+      correct: (previous.correct || 0) + Number(result === "correct"),
+      wrong: (previous.wrong || 0) + Number(result === "wrong"),
+      skip: (previous.skip || 0) + Number(result === "skip")
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
+    stats[result]++;
+    index++;
+    revealed = false;
+    renderQuestion();
+  }
+
+  $("reveal").addEventListener("click", reveal);
+  $("skip").addEventListener("click", () => grade("skip"));
+  $("correct").addEventListener("click", () => grade("correct"));
+  $("wrong").addEventListener("click", () => grade("wrong"));
+  $("again").addEventListener("click", () => start(mode));
+  $("review").addEventListener("click", () => start("review"));
+  $("menu-btn").addEventListener("click", () => { updateCounters(); $("settings").showModal(); });
+  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+    $("settings").close();
+    start(button.dataset.mode);
+  }));
+  $("reset").addEventListener("click", () => {
+    if (!window.confirm("すべての正誤履歴を消去しますか？")) return;
+    records = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    $("settings").close();
+    start("all");
+  });
+  document.addEventListener("keydown", event => {
+    if ($("settings").open || !queue[index] || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.code === "Space" && !revealed && !["BUTTON", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+      event.preventDefault(); reveal();
+    }
+    if (revealed && event.key === "1") grade("wrong");
+    if (revealed && event.key === "2") grade("correct");
+  });
+  start("all");
+})();
+  </script>
 </body>
 </html>

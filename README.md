@@ -1,13 +1,13 @@
 # ROGO — 世界史一問一答
 
-バージョン：v02
+バージョン：v03
 
 静的サイト。外部サービス、API キー、ビルド工程は不要です。
 
 ## GitHub Pages への公開
 
 1. リポジトリを作成します。
-2. この ZIP を展開し、index.html / style.css / app.js / questions.js をリポジトリ直下にアップロードします。
+2. この ZIP を展開し、index.html をリポジトリ直下にアップロード・上書きします。CSS・JavaScript・問題データを内蔵しているため、他のファイルは不要です。
 3. GitHub の Settings → Pages で Deploy from a branch を選び、main / (root) を指定します。
 4. 発行された URL で開きます。
 
@@ -23,7 +23,7 @@
 
 ## 問題データの追加
 
-questions.js 内の QUESTION_DATA に文章を追加します。サンプルは送付された画像のテーマをもとにした練習用の文章です。画像の全問題を逐語的に転記したものではありません。
+index.html の「問題データ」部分にある QUESTION_DATA に文章を追加します。サンプルは送付された画像のテーマをもとにした練習用の文章です。画像の全問題を逐語的に転記したものではありません。
 
 ```js
 {
