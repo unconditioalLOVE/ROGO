@@ -287,10 +287,136 @@ img{-webkit-user-drag:none}
 .edit-footer .edit-status { margin:0 0 7px; }
 .edit-footer .edit-status:empty { display:none; }
 @media(orientation:landscape) and (max-height:520px){.answer-media img{max-height:31vh;max-height:31dvh}.edit-footer{position:static;margin:0;padding:10px 0 0}}
+
+/* v08: a viewport-sized quiz core, with optional answer reference below it.
+   Question text may scroll independently when longer than the available space. */
+.app { padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px)); }
+.app.session-active,.app.result-active {
+  --quiz-header:62px;
+  --quiz-top:10px;
+  --quiz-bottom:max(8px,env(safe-area-inset-bottom,0px));
+  padding-bottom:0;
+  width:min(100%,920px);
+}
+.app.session-active .header,.app.result-active .header {
+  height:calc(var(--quiz-header) + env(safe-area-inset-top,0px));
+  min-height:0;position:sticky;top:0;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:0;
+  padding-left:max(20px,env(safe-area-inset-left,0px),calc((100vw - 900px)/2));
+  padding-right:max(20px,env(safe-area-inset-right,0px),calc((100vw - 900px)/2));
+}
+.app.session-active .footer { display:none; }
+.session-core {
+  height:calc(100vh - var(--quiz-header) - env(safe-area-inset-top,0px));
+  min-height:0;display:flex;flex-direction:column;
+  padding:var(--quiz-top) 0 var(--quiz-bottom);
+  gap:10px;
+}
+@supports (height:100dvh) {
+  .session-core {height:calc(100dvh - var(--quiz-header) - env(safe-area-inset-top,0px));}
+}
+.session-core .session-overview { flex:none; margin:0; padding:11px 14px; }
+.session-core .session-overview progress {margin:7px 0;}
+.session-core .stats { margin:7px 0 0; }
+#quiz {
+  flex:1 1 0;min-height:0!important;min-width:0;overflow:hidden;
+  padding:clamp(12px,3vw,22px)!important;
+  display:flex;flex-direction:column;
+}
+#quiz .question-head,#quiz .timer-row,#quiz .actions,#quiz .quiz-feedback{flex:none}
+#quiz .question-body {
+  flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+}
+#quiz .question {
+  flex:none;min-width:0;width:100%;margin:auto 0;padding:12px 0;
+  font-size:clamp(18px,4.5vw,25px);line-height:1.85;
+}
+#quiz .actions {margin-top:5px;}
+.quiz-feedback {display:flex;align-items:center;justify-content:center;min-height:0;gap:8px;}
+.rating-status {min-height:0;margin:0;}
+.rating-status:not(:empty) {margin:6px 0 0;}
+.image-jump {
+  align-self:center;background:transparent;border:0;
+  color:var(--accent);font-weight:650;font-size:12px;min-height:30px;padding:6px 10px;
+  margin-top:3px;
+}
+.image-jump span {margin-left:4px;}
+.answer-reference {
+  margin:12px 0 max(22px,env(safe-area-inset-bottom,0px));min-width:0;max-width:100%;
+  padding:16px;
+  scroll-margin-top:calc(var(--quiz-header) + env(safe-area-inset-top,0px) + 10px);
+}
+.reference-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.reference-head h2 {font-size:16px;}
+.answer-reference .answer-media {margin:0;max-width:100%;min-height:56px;}
+.answer-reference .answer-media img {max-width:100%;height:auto;width:auto;max-height:min(76vh,760px);object-fit:contain;}
+@supports (height:100dvh) { .answer-reference .answer-media img { max-height:min(76dvh,760px); } }
+@media (orientation:landscape) and (max-height:700px) {
+  .app.session-active,.app.result-active {
+    --quiz-header:44px;--quiz-top:5px;--quiz-bottom:max(5px,env(safe-area-inset-bottom,0px));
+    width:min(100%,1120px);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
+  }
+  .app.session-active .header,.app.result-active .header {padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .app.session-active .brand,.app.result-active .brand {font-size:17px;line-height:1.1;}
+  .app.session-active .brand::after,.app.result-active .brand::after {font-size:8px;margin-top:3px;}
+  .session-core{gap:5px;}
+  .session-core .session-overview {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+    align-items:center;column-gap:12px;row-gap:4px;
+    padding:5px 10px;border-radius:12px;
+  }
+  .session-overview .overview-top {min-width:0;gap:6px;font-size:11px;grid-column:1;grid-row:1;}
+  #mode-label {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .session-tools {gap:6px;white-space:nowrap;flex-shrink:0;}
+  .session-tools .mini {min-height:27px;font-size:11px;padding:4px 8px;}
+  .session-overview .stats {grid-column:2;grid-row:1;display:flex;gap:4px;margin:0;}
+  .session-overview .stats span {padding:3px 6px;font-size:10px;white-space:nowrap;}
+  .session-overview .stats strong {font-size:13px;}
+  .session-core .session-overview progress {grid-column:1/-1;grid-row:2;margin:0;height:3px;}
+  #quiz {padding:8px 12px!important;border-radius:12px;}
+  #quiz .question-head h1 {font-size:12px;}
+  #quiz .question-num {font-size:11px;}
+  #quiz .timer-row {margin-top:4px;}
+  #quiz .timer-meta {font-size:11px;}
+  #quiz .timer-meta .mini {min-height:23px;padding:2px 7px;font-size:11px;}
+  #quiz #timer-progress {margin:3px 0 0;height:3px;}
+  #quiz .question {font-size:clamp(16px,4.5vh,22px);line-height:1.55;padding:5px 0;}
+  #quiz .actions{gap:6px;margin-top:3px;}
+  #quiz .result-actions {grid-template-columns:repeat(3,minmax(0,1fr));}
+  #quiz .actions button {min-height:38px;padding:5px 6px;font-size:13px;}
+  #quiz .pending-button {grid-column:auto;}
+  .quiz-feedback .rating-status:not(:empty){margin:2px 0 0;font-size:11px;}
+  .image-jump{min-height:26px;font-size:11px;padding:3px 5px;margin-top:1px;}
+  .app.result-active #complete {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+    min-height:0;margin-top:8px;padding:12px!important;
+  }
+  .app.result-active #complete h1,.app.result-active .result-grid,.app.result-active #complete-summary{grid-column:1/-1;}
+  .app.result-active #complete h1{font-size:21px;}
+  .app.result-active .result-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .app.result-active .result-grid div{padding:7px 8px;}
+  .app.result-active .result-grid strong{font-size:21px;}
+  .app.result-active .result-grid span{font-size:11px;}
+  .app.result-active #complete p{margin:0;}
+  .app.result-active #complete button{min-height:40px;padding:7px 6px;font-size:12px;}
+  .app.result-active .footer{padding-top:5px;}
+}
+@media (orientation:landscape) and (max-height:340px){
+  .app.session-active,.app.result-active{--quiz-header:40px;--quiz-top:4px;--quiz-bottom:max(4px,env(safe-area-inset-bottom,0px));}
+  .session-core{gap:4px;}
+  .session-overview .stats span{padding:2px 5px;font-size:9px;}
+  #quiz{padding:6px 10px!important;}
+  #quiz .actions button{min-height:33px;font-size:12px;padding:4px 6px;}
+  #quiz .question {font-size:clamp(15px,5vh,20px);line-height:1.45;padding:3px 0;}
+  .image-jump{min-height:21px;padding:2px 4px;}
+  #quiz .timer-meta .mini{min-height:20px;}
+}
 </style>
 </head>
 <body>
-  <main class="app">
+  <main class="app" id="rogo-app">
     <header class="header">
       <div class="brand">ROGO</div>
       <button class="text-button" id="menu-btn" type="button" aria-label="学習設定">設定</button>
@@ -327,6 +453,7 @@ img{-webkit-user-drag:none}
     </section>
 
     <section id="session-screen" hidden aria-label="クイズ中">
+      <div id="session-core" class="session-core">
       <section class="overview session-overview" aria-label="学習状況">
         <div class="overview-top"><span id="mode-label">すべての問題</span><div class="session-tools"><span id="counter" class="numbers"></span><button type="button" class="mini" id="end-quiz" data-no-sound>終了</button></div></div>
         <progress id="progress" value="0" max="1" aria-label="出題の進行状況"></progress>
@@ -337,7 +464,6 @@ img{-webkit-user-drag:none}
         <div class="timer-row" id="timer-row" hidden><div class="timer-meta"><span id="timer-label"></span><button class="mini" id="pause-quiz" type="button" data-no-sound>一時停止</button></div><progress id="timer-progress" max="100" value="100" aria-label="残り時間"></progress></div>
         <div class="question-body" id="question-body">
           <p id="question" class="question" aria-live="polite"></p>
-          <figure id="answer-media" class="answer-media" hidden><img id="answer-image" alt="解答の補足画像" draggable="false"><figcaption id="answer-image-error" class="muted" hidden>画像を表示できませんでした。</figcaption></figure>
         </div>
         <div class="actions question-actions" id="question-actions">
           <button class="secondary" id="skip" data-no-sound type="button">スキップ</button>
@@ -348,7 +474,15 @@ img{-webkit-user-drag:none}
           <button id="correct" class="primary" data-no-sound type="button">分かった</button>
           <button id="pending" class="secondary pending-button" data-no-sound type="button">保留する</button>
         </div>
-        <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
+        <div class="quiz-feedback">
+          <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
+          <button type="button" id="image-jump" class="image-jump" hidden>補足画像を見る <span aria-hidden="true">↓</span></button>
+        </div>
+      </section>
+      </div>
+      <section id="answer-reference" class="panel answer-reference" hidden aria-labelledby="reference-title">
+        <div class="reference-head"><h2 id="reference-title">補足画像</h2><button type="button" id="image-back" class="mini">↑ クイズに戻る</button></div>
+        <figure id="answer-media" class="answer-media" hidden><img id="answer-image" alt="解答の補足画像" draggable="false"><figcaption id="answer-image-error" class="muted" hidden>画像を表示できませんでした。</figcaption></figure>
       </section>
     </section>
 
@@ -378,14 +512,14 @@ img{-webkit-user-drag:none}
           <option value="missed">分からなかった</option><option value="pending">保留中</option>
           <option value="deleted">削除済み</option>
         </select></div>
-        <p class="muted manage-help">編集・削除・画像の添付は空欄1か所（1問）単位です。削除済みの問題は復元できます。</p>
+        <p class="muted manage-help">解答と画像の編集・削除は1問単位です。問題文は変更できません。削除済みの問題は復元できます。</p>
       </div>
       <p class="muted manage-message" id="manage-message" role="status"></p>
       <div id="manage-items" class="manage-items"></div>
       <button id="manage-more" class="secondary wide manage-more" type="button" hidden>さらに表示</button>
     </section>
 
-    <footer class="footer"><span>ROGO v07</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
+    <footer class="footer"><span>ROGO v08</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：保留</span></footer>
   </main>
 
   <dialog id="settings">
@@ -405,8 +539,8 @@ img{-webkit-user-drag:none}
   </dialog>
   <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="edit-title">
     <div class="dialog-inner edit-inner">
-      <div class="dialog-head"><h2 id="edit-title">問題を編集</h2><button type="button" class="text-button" id="edit-close">閉じる</button></div>
-      <p class="muted edit-intro">この1問にだけ変更が反映されます。別の空欄から出題される問題は変わりません。</p>
+      <div class="dialog-head"><h2 id="edit-title">解答・画像を編集</h2><button type="button" class="text-button" id="edit-close">閉じる</button></div>
+      <p class="muted edit-intro">問題文は変更できません。解答と画像はこの1問だけ編集できます。</p>
       <div class="edit-preview" aria-label="解答のプレビュー"><div id="edit-preview" class="edit-preview-text"></div></div>
       <div class="edit-fields" id="edit-fields"></div>
       <div class="edit-image-section">
@@ -698,9 +832,11 @@ window.QUESTION_DATA = [
     if(img.removeAttribute)img.removeAttribute("src");
     if(answerImageUrl){URL.revokeObjectURL(answerImageUrl);answerImageUrl=null;}
     $("answer-image-error").hidden=true;$("answer-media").hidden=true;
+    $("answer-reference").hidden=true;$("image-jump").hidden=true;
   }
   async function showAnswerImage(item,owner){
     if(!answerImageIds.has(item.id))return;
+    $("answer-reference").hidden=false;$("image-jump").hidden=false;
     const token=++answerImageToken;
     const valid=()=>token===answerImageToken&&screen==="quiz"&&session===owner&&owner.phase==="answer"&&owner.queue[owner.index]===item;
     const fail=()=>{
@@ -782,6 +918,8 @@ window.QUESTION_DATA = [
   function screenTo(next) {
     if(next!=="quiz"){clearAnswerImage();answerBlobTask=null;}
     screen = next;
+    $("rogo-app").classList.toggle("session-active",next==="quiz");
+    $("rogo-app").classList.toggle("result-active",next==="complete");
     $("home-screen").hidden = next!=="home";
     $("session-screen").hidden = next!=="quiz";
     $("complete").hidden = next!=="complete";
@@ -866,7 +1004,7 @@ window.QUESTION_DATA = [
     return fragment;
   }
   function enableQuizButtons(enabled) {
-    for(const id of ["skip","reveal","correct","wrong","pending","pause-quiz"]) $(id).disabled=!enabled;
+    for(const id of ["skip","reveal","correct","wrong","pending","pause-quiz","image-jump"]) $(id).disabled=!enabled;
   }
   function clearCardEffect() {
     $("quiz").classList.remove("rate-no","rate-pending","rate-yes","answer-pop");
@@ -875,6 +1013,7 @@ window.QUESTION_DATA = [
   function renderQuestion() {
     if(!session||screen!=="quiz")return;
     stopClock(); clearAnswerImage(); clearCardEffect(); enableQuizButtons(true); updateCounters();
+    window.scrollTo(0,0);$("question-body").scrollTop=0;
     const item=session.queue[session.index]; if(!item) { showComplete(); return; }
     const revealed=session.phase==="answer";
     $("question-label").textContent=revealed?"解答":"空欄に入る語句は？";
@@ -1110,7 +1249,11 @@ window.QUESTION_DATA = [
       if(img.complete&&img.naturalWidth>0&&valid()){img.hidden=false;$("edit-media").hidden=false;}
     }catch{if(editing===owner)$("edit-image-status").textContent="画像をプレビューできません。";}
   }
-  function editorTexts(owner){return owner.fields.map(input=>input.value);}
+  function editorTexts(owner){
+    const texts=[...owner.startingTexts];
+    texts[targetIndex(owner.item)]=owner.fields[0].value;
+    return texts;
+  }
   function refreshEditPreview(owner){
     if(editing!==owner)return;
     $("edit-preview").replaceChildren(questionFragment(owner.item,true,editorTexts(owner)));
@@ -1127,23 +1270,19 @@ window.QUESTION_DATA = [
     if(screen!=="manage"||editing)return;
     const owner={item,fields:[],startingTexts:[...textsFor(item)],imageAction:"keep",file:null,imageEpoch:0,saving:false,validating:false};
     editing=owner;
-    $("edit-title").textContent="問題を編集";
+    $("edit-title").textContent="解答・画像を編集";
     $("edit-status").textContent=contentDb?"":(contentError||"このブラウザでは編集内容を保存できません。");
     $("edit-image-status").textContent="";
     $("edit-file").value="";
     clearEditorImage();
     const fragment=document.createDocumentFragment();
-    for(const [index,segment] of item.source.segments.entries()){
-      const isText=typeof segment==="string",isTarget=segment===item.target;
-      const field=document.createElement("div");field.className="edit-field"+(isTarget?" is-target":"");
-      const input=document.createElement(isText?"textarea":"input");input.id="edit-segment-"+index;
-      if(isText)input.rows=2;else{input.type="text";input.required=true;}
-      input.value=owner.startingTexts[index];
-      const label=document.createElement("label");label.htmlFor=input.id;
-      label.textContent=isText?"問題文":isTarget?"解答（この問題の空欄）":"文章中の語句";
-      field.append(label,input);fragment.append(field);owner.fields.push(input);
-      input.addEventListener("input",()=>refreshEditPreview(owner));
-    }
+    // The prompt preview is read-only. Only this independent target's answer has an input.
+    const field=document.createElement("div");field.className="edit-field is-target";
+    const input=document.createElement("input");input.id="edit-answer";input.type="text";input.required=true;
+    input.value=owner.startingTexts[targetIndex(item)];
+    const label=document.createElement("label");label.htmlFor=input.id;label.textContent="解答語句";
+    field.append(label,input);fragment.append(field);owner.fields.push(input);
+    input.addEventListener("input",()=>refreshEditPreview(owner));
     $("edit-fields").replaceChildren(fragment);
     refreshEditPreview(owner);
     $("edit-image-remove").hidden=!answerImageIds.has(item.id);
@@ -1222,7 +1361,7 @@ window.QUESTION_DATA = [
     const item=owner.item,texts=editorTexts(owner);
     const row={id:item.id,signature:signatureFor(item),texts};
     if(!validEdit(item,row)){
-      $("edit-status").textContent="解答と文章中の語句を空欄にせず入力してください。";return;
+      $("edit-status").textContent="解答語句を入力してください。";return;
     }
     const original=originalTexts(item),hasEdit=texts.some((value,index)=>value!==original[index]);
     markEditorBusy(owner,true);$("edit-status").textContent="保存しています…";
@@ -1420,6 +1559,18 @@ function ratingConfetti(kind){
   $("wrong").addEventListener("click",()=>grade("wrong"));
   $("end-quiz").addEventListener("click",requestExit);
   $("pause-quiz").addEventListener("click",()=>togglePause());
+  function pauseForReference(){
+    if(screen==="quiz"&&session?.phase==="answer"&&clock&&!clock.paused)togglePause(true);
+  }
+  $("image-jump").addEventListener("click",()=>{
+    if(screen!=="quiz"||session?.phase!=="answer"||$("answer-reference").hidden)return;
+    pauseForReference();
+    if($("answer-reference").scrollIntoView)$("answer-reference").scrollIntoView({block:"start",behavior:quizEffectsAllowed()?"smooth":"auto"});
+  });
+  $("image-back").addEventListener("click",()=>window.scrollTo({top:0,behavior:quizEffectsAllowed()?"smooth":"auto"}));
+  if(window.addEventListener)window.addEventListener("scroll",()=>{
+    if(screen==="quiz"&&!$("answer-reference").hidden&&(window.scrollY||0)>60)pauseForReference();
+  },{passive:true});
   const card=$("question-body");
   // A tap or intentional swipe pauses the clock, useful when reading a long answer.
   let swipe=null,suppressClickUntil=0;
