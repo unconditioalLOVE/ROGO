@@ -46,7 +46,7 @@ h1 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0; }
 .question { font-size: clamp(19px, 4.6vw, 25px); line-height: 2.05; font-weight: 650; margin: 28px 0 35px; overflow-wrap: anywhere; line-break: strict; }
 .blank { display: inline-block; width: 104px; min-width: 104px; height: 29px; border: 2px solid var(--ink); border-radius: 0; background: transparent; vertical-align: -.18em; margin: 0 .17em; }
 .hint { color: var(--pink); }
-.revealed { background: var(--pink-soft); color: var(--pink); padding: .08em .19em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.revealed { display: inline-block; max-width: 100%; min-height: 29px; line-height: 29px; vertical-align: -.18em; overflow: hidden; background: var(--pink-soft); color: var(--pink); padding: 0 .19em; }
 .actions { display: grid; gap: 10px; margin-top: auto; grid-template-columns: 1fr; }
 .result-actions { grid-template-columns: 1fr 1fr; }
 .primary, .secondary { min-height: 54px; border: 1px solid var(--ink); padding: 12px 16px; border-radius: 5px; font-weight: 650; font-size: 14px; }
@@ -242,6 +242,86 @@ window.QUESTION_DATA = [
   }
 ];
   </script>
+<script>
+(() => {
+  const KEY = "rogo-imported-questions-v1";
+  const base = window.QUESTION_DATA || [];
+  function readStored() {
+    const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if (!Array.isArray(rows)) throw new Error("保存済みデータを読み取れません。");
+    return rows;
+  }
+  function validate(rows, existing) {
+    if (!Array.isArray(rows)) throw new Error("JSONは問題の配列にしてください。");
+    const sourceIds = new Set(existing.map(row => row.id));
+    const targets = new Set(existing.flatMap(row => row.segments.filter(s => typeof s !== "string").map(s => row.id + "/" + s.id)));
+    for (const row of rows) {
+      if (!row || typeof row.id !== "string" || !row.id.trim() || !Array.isArray(row.segments) || !row.segments.length) throw new Error("問題のidかsegmentsが不正です。");
+      if (sourceIds.has(row.id)) throw new Error("問題IDが重複しています: " + row.id);
+      sourceIds.add(row.id);
+      let count = 0;
+      for (const s of row.segments) {
+        if (typeof s === "string") continue;
+        if (!s || typeof s.id !== "string" || !s.id.trim() || typeof s.text !== "string" || !s.text.trim() || !["blank", "pink", "custom"].includes(s.kind)) throw new Error("出題対象のid、text、kindを確認してください。");
+        const id = row.id + "/" + s.id;
+        if (targets.has(id)) throw new Error("出題IDが重複しています: " + id);
+        targets.add(id);
+        count++;
+      }
+      if (!count) throw new Error("出題対象がない問題があります: " + row.id);
+    }
+  }
+  let imported = [];
+  let loadError = "";
+  try {
+    imported = readStored();
+    validate(imported, base);
+  } catch (e) {
+    imported = [];
+    loadError = "保存済みの問題を読み取れません。データは変更していません。";
+  }
+  window.QUESTION_DATA = base.concat(imported);
+  const launcher = document.createElement("button");
+  launcher.type = "button";
+  launcher.className = "secondary";
+  launcher.textContent = "JSONを取り込む";
+  launcher.style.marginBottom = "16px";
+  document.getElementById("quiz").before(launcher);
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby", "json-title");
+  dialog.innerHTML = '<div class="dialog-inner">'
+    + '<div class="dialog-head"><h2 id="json-title">JSONを取り込む</h2><button type="button" class="text-button" id="json-close">閉じる</button></div>'
+    + '<p class="muted">JSONを貼り付けるかファイルを選んでください。問題はこのブラウザに保存されます。追加後は出題を最初から始めますが、学習記録は残ります。</p>'
+    + '<label for="json-file">ファイルを選択</label><input id="json-file" type="file" accept=".json,application/json" style="display:block;margin:8px 0 16px">'
+    + '<label for="json-text">JSON</label><textarea id="json-text" style="display:block;width:100%;box-sizing:border-box;min-height:150px;margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit"></textarea>'
+    + '<p id="json-status" class="muted" role="status"></p><button type="button" id="json-add" class="primary">問題を追加</button></div>';
+  document.body.append(dialog);
+  const area = dialog.querySelector("#json-text");
+  const status = dialog.querySelector("#json-status");
+  launcher.addEventListener("click", () => { status.textContent = loadError; dialog.showModal(); });
+  dialog.querySelector("#json-close").addEventListener("click", () => dialog.close());
+  dialog.querySelector("#json-file").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try { area.value = await file.text(); status.textContent = ""; }
+    catch (e) { status.textContent = "ファイルを読み取れませんでした。"; }
+  });
+  dialog.querySelector("#json-add").addEventListener("click", () => {
+    try {
+      const raw = area.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+      const rows = JSON.parse(raw);
+      if (!Array.isArray(rows) || !rows.length) throw new Error("問題の配列を入力してください。");
+      const saved = readStored();
+      validate(saved, base);
+      validate(rows, base.concat(saved));
+      localStorage.setItem(KEY, JSON.stringify(saved.concat(rows)));
+      location.reload();
+    } catch (e) {
+      status.textContent = e instanceof SyntaxError ? "JSONの形式を確認してください。" : (e.message || "追加できませんでした。");
+    }
+  });
+})();
+</script>
   <!-- クイズの動作 -->
   <script>
 (() => {
@@ -398,7 +478,7 @@ window.QUESTION_DATA = [
     start("all");
   });
   document.addEventListener("keydown", event => {
-    if ($("settings").open || !queue[index] || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (document.querySelector("dialog[open]") || !queue[index] || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.code === "Space" && !revealed && !["BUTTON", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
       event.preventDefault(); reveal();
     }
