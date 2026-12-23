@@ -416,6 +416,54 @@ img{-webkit-user-drag:none}
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 #quiz .actions button {width:100%;min-width:0;}
+
+/* v10: one collapsible sentence, independent target-specific management beneath it. */
+.manage-group {padding:0;border-radius:14px;overflow:hidden;min-width:0;}
+.manage-group-summary {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;list-style:none;
+  cursor:pointer;padding:15px 14px;min-height:52px;min-width:0;
+}
+.manage-group-summary::-webkit-details-marker {display:none;}
+.manage-group-summary:focus-visible {outline:2px solid var(--accent);outline-offset:-3px;border-radius:12px;}
+.manage-group-sentence {
+  display:block;flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.8;overflow-wrap:anywhere;
+}
+.manage-group-meta {display:flex;align-items:center;gap:9px;flex-shrink:0;padding-top:3px;}
+.manage-group-count {color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.manage-group-chevron {display:block;width:9px;height:9px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-right:2px;}
+.manage-group[open] .manage-group-chevron {transform:rotate(225deg) translateY(-2px);}
+.manage-group-body {border-top:1px solid var(--line);padding:0 14px;background:var(--paper);}
+.manage-group-body .manage-item {min-width:0;padding:13px 0;}
+.manage-group-body .manage-item+.manage-item {border-top:1px solid var(--line);}
+.manage-group-body .manage-item-head {align-items:baseline;gap:8px;}
+.manage-group-body .manage-item-head h2 {font-size:16px;font-weight:650;line-height:1.5;}
+.manage-group-body .manage-item-state {white-space:normal;overflow-wrap:anywhere;max-width:55%;text-align:right;}
+.manage-group-body .manage-item-actions {margin-top:9px;}
+.manage-group-body .manage-item-actions button {min-height:35px;}
+@media (max-width:390px) {
+  .manage-group-summary{padding:13px 11px;gap:8px}
+  .manage-group-body{padding:0 11px}
+  .manage-group-body .manage-item-head{flex-wrap:nowrap}
+}
+
+/* v10 title: keep all quiz configuration one deliberate tap away. */
+#title-screen .page-title {margin-top:36px;margin-bottom:6px;}
+.title-count {margin:0 0 28px;font-size:13px;}
+.title-menu {display:flex;flex-direction:column;gap:12px;margin-bottom:26px;}
+.title-nav {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:66px;border-radius:14px;padding:17px 20px;font-size:18px;font-weight:700;text-align:left;
+}
+.title-arrow {display:block;width:11px;height:11px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:3px;}
+.title-import {width:100%;min-height:43px;font-size:13px;color:var(--muted);}
+#home-screen .setup-title {margin-top:8px;margin-bottom:14px;}
+@media(orientation:landscape) and (max-height:520px){
+  #title-screen .page-title{margin-top:12px}
+  .title-count{margin-bottom:12px}
+  .title-menu{gap:8px;margin-bottom:12px}
+  .title-nav{min-height:48px;padding:10px 15px;font-size:16px}
+  .title-import{min-height:37px}
+}
 </style>
 </head>
 <body>
@@ -425,8 +473,20 @@ img{-webkit-user-drag:none}
       <button class="text-button" id="menu-btn" type="button" aria-label="学習設定">設定</button>
     </header>
 
-    <section id="home-screen" aria-labelledby="home-title">
-      <h1 class="page-title" id="home-title"><strong>世界史一問一答</strong></h1>
+    <section id="title-screen" aria-labelledby="app-title">
+      <h1 class="page-title" id="app-title"><strong>世界史一問一答</strong></h1>
+      <p class="title-count muted" id="total-count"></p>
+      <div class="title-menu">
+        <button type="button" class="primary title-nav" id="title-quiz-launcher">クイズ <span class="title-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="secondary title-nav" id="manage-launcher">問題リスト <span class="title-arrow" aria-hidden="true"></span></button>
+      </div>
+      <button class="secondary title-import" id="json-launcher" type="button">JSONを追加</button>
+      <p id="content-note" role="status" class="muted" hidden></p>
+    </section>
+
+    <section id="home-screen" hidden aria-labelledby="home-title">
+      <button class="text-button back-button" id="home-back" type="button">← タイトル</button>
+      <h1 class="page-title setup-title" id="home-title"><strong>クイズ</strong></h1>
       <div class="panel round-panel">
         <div class="overview-top"><strong id="round-label">1周目</strong><span id="round-counter" class="numbers"></span></div>
         <progress id="round-progress" max="1" value="0" aria-label="周回の進行状況"></progress>
@@ -437,22 +497,14 @@ img{-webkit-user-drag:none}
         <button type="button" class="review-link" id="pending-list"><span>保留リスト</span><strong id="pending-count">0</strong></button>
       </div>
       <div class="panel setup-panel">
-        <h2>クイズ</h2>
+        <h2>出題設定</h2>
         <div class="form-row"><label for="q-mode">対象</label><select id="q-mode"><option value="all">通常（周回内の未出題）</option><option value="missed">分からなかったのみ</option><option value="pending">保留中のみ</option></select></div>
         <div class="form-row"><label for="q-count">問題数</label><select id="q-count"><option value="10">10問</option><option value="20">20問</option><option value="50">50問</option><option value="all">すべて</option></select></div>
         <div class="form-row"><label for="q-sec">出題時間</label><select id="q-sec"></select></div>
         <div class="form-row"><label for="q-eval-sec">評価時間</label><select id="q-eval-sec"></select></div>
         <button id="quiz-start" class="primary wide" type="button">クイズ開始</button>
         <p id="quiz-available" role="status" class="available"></p>
-        <p id="content-note" role="status" class="muted" hidden></p>
       </div>
-      <section class="panel data-panel" aria-labelledby="data-heading">
-        <div><h2 id="data-heading">問題データ</h2><p id="total-count" class="muted"></p></div>
-        <div class="data-actions">
-          <button class="secondary" id="manage-launcher" type="button">問題一覧</button>
-          <button class="secondary" id="json-launcher" type="button">JSONを追加</button>
-        </div>
-      </section>
     </section>
 
     <section id="session-screen" hidden aria-label="クイズ中">
@@ -500,8 +552,8 @@ img{-webkit-user-drag:none}
     </section>
 
     <section id="manage-screen" hidden aria-labelledby="manage-title">
-      <button class="text-button back-button" id="manage-back" type="button">← クイズ設定</button>
-      <div class="review-heading"><h1 id="manage-title">問題一覧</h1><span id="manage-count" class="muted"></span></div>
+      <button class="text-button back-button" id="manage-back" type="button">← タイトル</button>
+      <div class="review-heading"><h1 id="manage-title">問題リスト</h1><span id="manage-count" class="muted"></span></div>
       <div class="panel manage-controls">
         <label for="manage-search" class="manage-label">問題を検索</label>
         <input id="manage-search" class="manage-search" type="search" placeholder="語句・問題文" autocomplete="off">
@@ -510,14 +562,14 @@ img{-webkit-user-drag:none}
           <option value="missed">分からなかった</option><option value="pending">保留中</option>
           <option value="deleted">削除済み</option>
         </select></div>
-        <p class="muted manage-help">解答と画像の編集・削除は1問単位です。問題文は変更できません。削除済みの問題は復元できます。</p>
+        <p class="muted manage-help">同じ問題文をまとめて表示します。文章を押すと各解答語句を編集・削除できます。</p>
       </div>
       <p class="muted manage-message" id="manage-message" role="status"></p>
       <div id="manage-items" class="manage-items"></div>
       <button id="manage-more" class="secondary wide manage-more" type="button" hidden>さらに表示</button>
     </section>
 
-    <footer class="footer"><span>ROGO v09</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：スキップ</span></footer>
+    <footer class="footer"><span>ROGO v10</span><span class="keyboard-help" id="keyboard-help" hidden>Space：解答表示　1：不明　2：正解　3：スキップ</span></footer>
   </main>
 
   <dialog id="settings">
@@ -688,7 +740,7 @@ window.QUESTION_DATA = [
   dialog.setAttribute("aria-labelledby", "json-title");
   dialog.innerHTML = '<div class="dialog-inner">'
     + '<div class="dialog-head"><h2 id="json-title">JSONを取り込む</h2><button type="button" class="text-button" id="json-close">閉じる</button></div>'
-    + '<p class="muted">JSONを貼り付けるかファイルを選んでください。問題はこのブラウザに保存されます。追加後はクイズ設定画面に戻ります。学習記録は残ります。</p>'
+    + '<p class="muted">JSONを貼り付けるかファイルを選んでください。問題はこのブラウザに保存されます。追加後はタイトル画面に戻ります。学習記録は残ります。</p>'
     + '<label for="json-file">ファイルを選択</label><input id="json-file" type="file" accept=".json,application/json" style="display:block;margin:8px 0 16px">'
     + '<label for="json-text">JSON</label><textarea id="json-text" style="display:block;width:100%;box-sizing:border-box;min-height:150px;margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit"></textarea>'
     + '<p id="json-status" class="muted" role="status"></p><button type="button" id="json-add" class="primary">問題を追加</button></div>';
@@ -790,7 +842,7 @@ window.QUESTION_DATA = [
       contentDb.onversionchange=()=>{
         contentDb?.close();contentDb=null;
         contentError="編集データにアクセスできません。ページを再読み込みしてください。";
-        if(screen==="home")syncSetup();
+        if(screen==="home"||screen==="title")syncSetup();
       };
       const db=contentDb;
       const tx=db.transaction([EDIT_STORE,IMAGE_STORE],"readonly"),done=transactionDone(tx);
@@ -808,7 +860,7 @@ window.QUESTION_DATA = [
       console.warn("ROGO content:",error);
     }finally{
       contentLoading=false;
-      if(screen==="home")syncSetup();
+      if(screen==="home"||screen==="title")syncSetup();
       else if(screen==="manage")renderManage();
       else if(screen==="review")renderReview();
     }
@@ -901,7 +953,7 @@ window.QUESTION_DATA = [
     questionTime:TIMES.includes(oldPrefs.questionTime)?oldPrefs.questionTime:0,
     answerTime:TIMES.includes(oldPrefs.answerTime)?oldPrefs.answerTime:0
   };
-  let screen = "home", session = null, listMode = "missed", timer = null, advanceTimer = null;
+  let screen = "title", session = null, listMode = "missed", timer = null, advanceTimer = null;
   let clock = null;
   const isMissed = q => records[q.id]?.missed === true;
   const isPending = q => records[q.id]?.pending === true;
@@ -918,6 +970,7 @@ window.QUESTION_DATA = [
     screen = next;
     $("rogo-app").classList.toggle("session-active",next==="quiz");
     $("rogo-app").classList.toggle("result-active",next==="complete");
+    $("title-screen").hidden = next!=="title";
     $("home-screen").hidden = next!=="home";
     $("session-screen").hidden = next!=="quiz";
     $("complete").hidden = next!=="complete";
@@ -944,6 +997,7 @@ window.QUESTION_DATA = [
     $("missed-count").textContent=pool("missed").length;
     $("pending-count").textContent=pool("pending").length;
     $("total-count").textContent=total+"問収録";
+    $("title-quiz-launcher").disabled=contentLoading;
     $("quiz-start").disabled=contentLoading||available===0;
     $("manage-launcher").disabled=contentLoading;
     $("missed-list").disabled=contentLoading; $("pending-list").disabled=contentLoading;
@@ -959,6 +1013,10 @@ window.QUESTION_DATA = [
     if(advanceTimer!==null)clearTimeout(advanceTimer);
     advanceTimer=null;
   }
+  function goTitle() {
+    stopClock();cancelAdvance();clearRatingConfetti();
+    session=null;screenTo("title");syncSetup();
+  }
   function goHome() {
     stopClock(); cancelAdvance(); clearRatingConfetti();
     session=null; screenTo("home"); syncSetup();
@@ -969,7 +1027,7 @@ window.QUESTION_DATA = [
     prefs.mode="all"; writeObject(QUIZ_PREFS_KEY,prefs); syncSetup();
   }
   function startQuiz(fromList=false) {
-    if(contentLoading||session&&screen==="quiz") return;
+    if(contentLoading||session&&screen==="quiz"||(fromList?screen!=="review":screen!=="home")) return;
     if(!fromList) readPrefs();
     const mode=fromList?listMode:prefs.mode;
     let queue=shuffle(pool(mode));
@@ -1155,26 +1213,51 @@ window.QUESTION_DATA = [
   }
   const MANAGE_PAGE_SIZE=50;
   let manageLimit=MANAGE_PAGE_SIZE;
+  const manageExpanded=new Set();
+  const renderedManageGroups=new Map();
+  function resetManageExpansion(){
+    manageExpanded.clear();renderedManageGroups.clear();
+  }
+  function rememberManageExpansion(){
+    for(const [key,detail] of renderedManageGroups){
+      if(detail.open)manageExpanded.add(key);else manageExpanded.delete(key);
+    }
+    renderedManageGroups.clear();
+  }
   function showManage(){
     stopClock();cancelAdvance();clearRatingConfetti();session=null;
-    manageLimit=MANAGE_PAGE_SIZE;
+    manageLimit=MANAGE_PAGE_SIZE;resetManageExpansion();
     $("manage-search").value="";$("manage-filter").value="active";
     $("manage-message").textContent="";
     screenTo("manage");renderManage();
   }
   const normalizeSearch=value=>String(value).normalize("NFKC").toLocaleLowerCase("ja").trim();
-  function manageRows(){
+  // Group only the visual list. The original source/target IDs remain independent.
+  // Reconstruct the full unmasked original sentence, even when imports gave each
+  // blank a separate source ID. Edits never change group membership.
+  const originalSentence=item=>originalTexts(item).join("");
+  const groupingKey=sentence=>sentence.normalize("NFC").replace(/\s+/g," ").trim();
+  function manageGroups(){
     const filter=$("manage-filter").value;
     const tokens=normalizeSearch($("manage-search").value).split(/\s+/).filter(Boolean);
-    return questions.filter(item=>{
+    const bySentence=new Map();
+    for(const item of questions){
       const removed=deleted.has(item.id);
-      if(filter==="deleted"?!removed:removed)return false;
-      if(filter==="unseen"&&seen.has(item.id))return false;
-      if(filter==="missed"&&!isMissed(item))return false;
-      if(filter==="pending"&&!isPending(item))return false;
-      if(!tokens.length)return true;
-      const sentence=textsFor(item).join("");
-      const text=normalizeSearch(answerText(item)+" "+sentence);
+      if(filter==="deleted"?!removed:removed)continue;
+      if(filter==="unseen"&&seen.has(item.id))continue;
+      if(filter==="missed"&&!isMissed(item))continue;
+      if(filter==="pending"&&!isPending(item))continue;
+      const sentence=originalSentence(item),key=groupingKey(sentence);
+      let group=bySentence.get(key);
+      if(!group){group={key,sentence,items:[]};bySentence.set(key,group);}
+      group.items.push(item);
+    }
+    const groups=[...bySentence.values()];
+    // Matching one answer or any part of the sentence returns the entire matching
+    // sentence group, including its other questions in the current status filter.
+    if(!tokens.length)return groups;
+    return groups.filter(group=>{
+      const text=normalizeSearch([group.sentence,...group.items.flatMap(item=>[answerText(item),textsFor(item).join("")])].join(" "));
       return tokens.every(token=>text.includes(token));
     });
   }
@@ -1190,42 +1273,54 @@ window.QUESTION_DATA = [
     $("manage-message").textContent=remove?"問題を削除しました。":"問題を復元しました。";
     renderManage();
   }
-  function renderManage(){
-    const rows=manageRows(), active=activeQuestions().length;
-    $("manage-count").textContent=rows.length+" / "+($("manage-filter").value==="deleted"?deleted.size:active)+" 問";
-    const fragment=document.createDocumentFragment();
-    for(const item of rows.slice(0,manageLimit)){
-      const removed=deleted.has(item.id);
-      const article=document.createElement("article");article.className="panel manage-item";
-      const heading=document.createElement("div");heading.className="manage-item-head";
-      const title=document.createElement("h2");title.textContent=answerText(item);heading.append(title);
-      const state=document.createElement("span");state.className="manage-item-state";
-      const labels=[];
-      if(removed)labels.push("削除済み");
-      else{
-        if(isMissed(item))labels.push("分からなかった");
-        if(isPending(item))labels.push("保留中");
-        if(!labels.length)labels.push(seen.has(item.id)?"出題済み":"未出題");
-      }
-      if(answerImageIds.has(item.id))labels.push("画像あり");
-      state.textContent=labels.join(" / ");heading.append(state);article.append(heading);
-      const sentence=document.createElement("p");sentence.className="manage-sentence";
-      sentence.append(questionFragment(item,true));article.append(sentence);
-      const actions=document.createElement("div");actions.className="manage-item-actions";
-      const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編集";
-      edit.setAttribute("aria-label",answerText(item)+"の問題を編集");
-      edit.addEventListener("click",()=>openEditor(item));actions.append(edit);
-      const button=document.createElement("button");button.type="button";
-      button.className=removed?"secondary":"secondary manage-delete";
-      button.textContent=removed?"復元":"削除";
-      button.setAttribute("aria-label",answerText(item)+"の問題を"+(removed?"復元":"削除"));
-      button.addEventListener("click",()=>updateDeleted(item,!removed));
-      actions.append(button);article.append(actions);fragment.append(article);
+  function makeManageItem(item){
+    const removed=deleted.has(item.id);
+    const article=document.createElement("article");article.className="manage-item";
+    const heading=document.createElement("div");heading.className="manage-item-head";
+    const title=document.createElement("h2");title.textContent=answerText(item);heading.append(title);
+    const state=document.createElement("span");state.className="manage-item-state";
+    const labels=[];
+    if(removed)labels.push("削除済み");
+    else{
+      if(isMissed(item))labels.push("分からなかった");
+      if(isPending(item))labels.push("保留中");
+      if(!labels.length)labels.push(seen.has(item.id)?"出題済み":"未出題");
     }
-    if(!rows.length){const empty=document.createElement("p");empty.className="panel muted";empty.textContent="該当する問題はありません。";fragment.append(empty);}
+    if(answerImageIds.has(item.id))labels.push("画像あり");
+    state.textContent=labels.join(" / ");heading.append(state);article.append(heading);
+    const actions=document.createElement("div");actions.className="manage-item-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編集";
+    edit.setAttribute("aria-label",answerText(item)+"の問題を編集");
+    edit.addEventListener("click",()=>openEditor(item));actions.append(edit);
+    const button=document.createElement("button");button.type="button";
+    button.className=removed?"secondary":"secondary manage-delete";
+    button.textContent=removed?"復元":"削除";
+    button.setAttribute("aria-label",answerText(item)+"の問題を"+(removed?"復元":"削除"));
+    button.addEventListener("click",()=>updateDeleted(item,!removed));
+    actions.append(button);article.append(actions);return article;
+  }
+  function renderManage(){
+    rememberManageExpansion();
+    const groups=manageGroups(), count=groups.reduce((sum,group)=>sum+group.items.length,0);
+    $("manage-count").textContent=groups.length+"文・"+count+"問";
+    const fragment=document.createDocumentFragment();
+    for(const group of groups.slice(0,manageLimit)){
+      const detail=document.createElement("details");detail.className="panel manage-group";
+      detail.open=manageExpanded.has(group.key);renderedManageGroups.set(group.key,detail);
+      const summary=document.createElement("summary");summary.className="manage-group-summary";
+      const sentence=document.createElement("span");sentence.className="manage-group-sentence";sentence.textContent=group.sentence;
+      const meta=document.createElement("span");meta.className="manage-group-meta";
+      const amount=document.createElement("span");amount.className="manage-group-count";amount.textContent=group.items.length+"問";
+      const chevron=document.createElement("span");chevron.className="manage-group-chevron";chevron.setAttribute("aria-hidden","true");
+      meta.append(amount,chevron);summary.append(sentence,meta);detail.append(summary);
+      const body=document.createElement("div");body.className="manage-group-body";
+      for(const item of group.items)body.append(makeManageItem(item));
+      detail.append(body);fragment.append(detail);
+    }
+    if(!groups.length){const empty=document.createElement("p");empty.className="panel muted";empty.textContent="該当する問題はありません。";fragment.append(empty);}
     $("manage-items").replaceChildren(fragment);
-    $("manage-more").hidden=rows.length<=manageLimit;
-    $("manage-more").textContent="さらに表示（残り"+Math.max(0,rows.length-manageLimit)+"問）";
+    $("manage-more").hidden=groups.length<=manageLimit;
+    $("manage-more").textContent="さらに表示（残り"+Math.max(0,groups.length-manageLimit)+"文）";
   }
   let editing=null, editorPreviewUrl=null;
   function clearEditorImage(){
@@ -1395,16 +1490,18 @@ window.QUESTION_DATA = [
   $("edit-save").addEventListener("click",saveEditor);
   $("edit-dialog").addEventListener("cancel",event=>{event.preventDefault();closeEditor();});
 
+  $("title-quiz-launcher").addEventListener("click",()=>{if(!contentLoading)goHome();});
+  $("home-back").addEventListener("click",goTitle);
   $("manage-launcher").addEventListener("click",showManage);
-  $("manage-back").addEventListener("click",goHome);
-  $("manage-search").addEventListener("input",()=>{manageLimit=MANAGE_PAGE_SIZE;$("manage-message").textContent="";renderManage();});
-  $("manage-filter").addEventListener("change",()=>{manageLimit=MANAGE_PAGE_SIZE;$("manage-message").textContent="";renderManage();});
+  $("manage-back").addEventListener("click",goTitle);
+  $("manage-search").addEventListener("input",()=>{manageLimit=MANAGE_PAGE_SIZE;resetManageExpansion();$("manage-message").textContent="";renderManage();});
+  $("manage-filter").addEventListener("change",()=>{manageLimit=MANAGE_PAGE_SIZE;resetManageExpansion();$("manage-message").textContent="";renderManage();});
   $("manage-more").addEventListener("click",()=>{manageLimit+=MANAGE_PAGE_SIZE;renderManage();});
   function resetProgress() {
     if(!window.confirm("すべての学習履歴と周回記録を消去しますか？ 問題データは残ります。"))return;
     records=Object.create(null); seen.clear(); round=1;
     try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(ROUND_KEY);}catch{}
-    $("settings").close(); goHome();
+    $("settings").close(); if(screen==="title"||screen==="manage")goTitle();else goHome();
   }
 
   // Locally generated short audio and original Ayu-style paper particles.
@@ -1599,7 +1696,7 @@ function ratingConfetti(kind){
     if(event.target instanceof Element&&!event.target.closest("input,textarea,[contenteditable=true]")&&window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)event.preventDefault();
   });
   syncSoundControls();
-  goHome(); // Launch never starts a quiz, including after imports and reloads.
+  goTitle(); // Launch always shows the title, including after imports and reloads.
   if(contentLoading)initializeContent();
 })();
   </script>
